@@ -7,8 +7,6 @@ interface DayCellProps {
   isSelected: boolean;
   isToday: boolean;
   events: CalendarEvent[];
-  /** Показывать ли метки событий (скрыто для неавторизованных) */
-  showEvents: boolean;
   onSelect: () => void;
 }
 
@@ -21,7 +19,6 @@ export function DayCell({
   isSelected,
   isToday,
   events,
-  showEvents,
   onSelect,
 }: DayCellProps) {
   const visibleDots = events.slice(0, MAX_DOTS);
@@ -71,7 +68,7 @@ export function DayCell({
         {dayNumber}
       </Text>
 
-      {showEvents && visibleDots.length > 0 && (
+      {visibleDots.length > 0 && (
         <Flex
           position="absolute"
           bottom={1}

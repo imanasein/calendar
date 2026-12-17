@@ -4,14 +4,13 @@ import {
   Button,
   Flex,
   Heading,
-  IconButton,
   Image,
   Text,
 } from "@chakra-ui/react";
 import { format } from "date-fns";
 import { ru } from "date-fns/locale";
 import { useNavigate } from "react-router-dom";
-import { useAppDispatch, useAppSelector } from "../store/hooks";
+import { useDispatch, useSelector } from "../store/hooks";
 import { setCurrentDate, setSelectedDate } from "../store/calendarSlice";
 import { addEvent, removeEvent } from "../store/eventsSlice";
 import {
@@ -35,19 +34,19 @@ import { EventList } from "../components/EventList/EventList";
 import { EventDialog } from "../components/EventDialog/EventDialog";
 import { BottomNav } from "../components/BottomNav/BottomNav";
 import { useHoliday } from "../hooks/useHoliday";
-import { PlusIcon, UserIcon } from "../components/icons/Icons";
+import { PlusIcon } from "../components/icons/Icons";
 
 export function HomePage() {
-  const dispatch = useAppDispatch();
+  const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const currentDateIso = useAppSelector((state) => state.calendar.currentDate);
-  const selectedDateKey = useAppSelector((state) => state.calendar.selectedDate);
-  const allEvents = useAppSelector(selectAllEvents);
-  const userEvents = useAppSelector(selectUserEvents);
-  const currentUser = useAppSelector(selectCurrentUser);
-  const currentUserId = useAppSelector(selectCurrentUserId);
-  const isAuthenticated = useAppSelector(selectIsAuthenticated);
+  const currentDateIso = useSelector((state) => state.calendar.currentDate);
+  const selectedDateKey = useSelector((state) => state.calendar.selectedDate);
+  const allEvents = useSelector(selectAllEvents);
+  const userEvents = useSelector(selectUserEvents);
+  const currentUser = useSelector(selectCurrentUser);
+  const currentUserId = useSelector(selectCurrentUserId);
+  const isAuthenticated = useSelector(selectIsAuthenticated);
 
   const [dialogOpen, setDialogOpen] = useState(false);
   // Ключ перемонтирования формы — сбрасывает поля при каждом открытии
@@ -97,7 +96,19 @@ export function HomePage() {
     <Box minH="100vh" bg="bg.subtle" pb="140px">
       <Box maxW="520px" mx="auto" px={4} pt={5}>
         <Flex justify="space-between" align="center" mb={4} gap={2}>
-          {currentUser ? (
+          {!currentUser && (
+            <Button
+              size="sm"
+              variant="outline"
+              colorPalette="blue"
+              flexShrink={0}
+              onClick={() => navigate("/login")}
+            >
+              Войти
+            </Button>
+          )}
+
+          {currentUser && (
             <Flex align="center" gap={2} minW={0}>
               <Box
                 boxSize="32px"
@@ -109,6 +120,8 @@ export function HomePage() {
                 alignItems="center"
                 justifyContent="center"
                 flexShrink={0}
+                cursor="pointer"
+                onClick={() => navigate("/profile")}
               >
                 {currentUser.avatar ? (
                   currentUser.avatar.startsWith("data:") ? (
@@ -124,50 +137,29 @@ export function HomePage() {
                     </Text>
                   )
                 ) : (
-                  <Text fontSize="sm" fontWeight="bold">
-                    {currentUser.name.trim().charAt(0).toUpperCase() || "?"}
+                  <Text fontSize="xl" lineHeight="1">
+                    🚀
                   </Text>
                 )}
               </Box>
-              <Text
-                fontWeight="semibold"
-                overflow="hidden"
-                whiteSpace="nowrap"
-                textOverflow="ellipsis"
-                minW={0}
+              <Box
+                cursor="pointer"
+                onClick={() => navigate("/profile")}
               >
-                {currentUser.name}
-              </Text>
+                <Text
+                  fontWeight="semibold"
+                  overflow="hidden"
+                  whiteSpace="nowrap"
+                  textOverflow="ellipsis"
+                  minW={0}
+                >
+                  {currentUser.name}
+                </Text>
+              </Box>
             </Flex>
-          ) : (
-            <Text fontWeight="semibold">Гость</Text>
           )}
 
-          {currentUser ? (
-            <IconButton
-              aria-label="Профиль пользователя"
-              title="Профиль пользователя"
-              colorPalette="blue"
-              variant="solid"
-              size="sm"
-              borderRadius="full"
-              boxShadow="sm"
-              flexShrink={0}
-              onClick={() => navigate("/profile")}
-            >
-              <UserIcon width="20" height="20" />
-            </IconButton>
-          ) : (
-            <Button
-              size="sm"
-              variant="outline"
-              colorPalette="blue"
-              flexShrink={0}
-              onClick={() => navigate("/login")}
-            >
-              Войти
-            </Button>
-          )}
+          {currentUser && <Box flex={1} />}
         </Flex>
 
         <Box
@@ -187,33 +179,50 @@ export function HomePage() {
             currentDate={currentDate}
             selectedDate={selectedDate}
             events={userEvents}
-            showEvents={isAuthenticated}
             onSelectDate={handleSelectDate}
           />
         </Box>
 
-        <Box mt={6}>
-          <Heading size="md" textAlign="center" textTransform="capitalize">
-            {format(selectedDate, "d MMMM yyyy", { locale: ru })}
-          </Heading>
-          {holiday && (
-            <Text
-              mt={1}
-              textAlign="center"
-              fontSize="sm"
-              fontWeight="medium"
-              color="blue.solid"
-            >
-              🎉 {holiday}
+        {!isAuthenticated ? (
+          <Box
+            bg="bg.panel"
+            borderWidth="1px"
+            borderColor="border.subtle"
+            borderStyle="dashed"
+            borderRadius="lg"
+            p={6}
+            textAlign="center"
+            mt={6}
+          >
+            <Text color="fg.muted" mb={3}>
+              Для просмотра мероприятий войдите в профиль
             </Text>
-          )}
-          <Flex justify="space-between" align="center" mt={3} mb={3} gap={2}>
-            <Text fontSize="sm" color="fg.muted">
-              {dayEvents.length === 0
-                ? "Сегодня ничего не запланировано"
-                : "Сегодня запланировано"}
-            </Text>
-            {isAuthenticated && (
+            <Button colorPalette="blue" onClick={() => navigate("/login")}>
+              Войти
+            </Button>
+          </Box>
+        ) : (
+          <Box mt={6}>
+            <Heading size="md" textAlign="center" textTransform="capitalize">
+              {format(selectedDate, "d MMMM yyyy", { locale: ru })}
+            </Heading>
+            {holiday && (
+              <Text
+                mt={1}
+                textAlign="center"
+                fontSize="sm"
+                fontWeight="medium"
+                color="blue.solid"
+              >
+                🎉 {holiday}
+              </Text>
+            )}
+            <Flex justify="space-between" align="center" mt={3} mb={3} gap={2}>
+              <Text fontSize="sm" color="fg.muted">
+                {dayEvents.length === 0
+                  ? "Сегодня ничего не запланировано"
+                  : "Сегодня запланировано"}
+              </Text>
               <Button
                 size="sm"
                 colorPalette="blue"
@@ -223,33 +232,14 @@ export function HomePage() {
                 <PlusIcon />
                 Добавить
               </Button>
-            )}
-          </Flex>
+            </Flex>
 
-          {isAuthenticated ? (
             <EventList events={dayEvents} onDelete={handleDeleteEvent} />
-          ) : (
-            <Box
-              bg="bg.panel"
-              borderWidth="1px"
-              borderColor="border.subtle"
-              borderStyle="dashed"
-              borderRadius="lg"
-              p={6}
-              textAlign="center"
-            >
-              <Text color="fg.muted" mb={3}>
-                Войдите, чтобы видеть и добавлять события
-              </Text>
-              <Button colorPalette="blue" onClick={() => navigate("/login")}>
-                Войти
-              </Button>
-            </Box>
-          )}
-        </Box>
+          </Box>
+        )}
       </Box>
 
-      <BottomNav onAdd={openDialog} />
+      {/* <BottomNav onAdd={openDialog} /> */}
 
       {isAuthenticated && currentUserId && (
         <EventDialog

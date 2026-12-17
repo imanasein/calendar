@@ -1,16 +1,16 @@
 import { useState, type FormEvent } from "react";
 import { Button, Flex, Input, Text } from "@chakra-ui/react";
 import { useNavigate } from "react-router-dom";
-import { useAppDispatch, useAppSelector } from "../store/hooks";
+import { useDispatch, useSelector } from "../store/hooks";
 import { clearError, login } from "../store/userSlice";
 import { selectAuthError } from "../store/selectors";
 import { AuthLayout } from "../components/auth/AuthLayout";
 
 /** Страница входа в приложение */
 export function LoginPage() {
-  const dispatch = useAppDispatch();
+  const dispatch = useDispatch();
   const navigate = useNavigate();
-  const error = useAppSelector(selectAuthError);
+  const error = useSelector(selectAuthError);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -28,8 +28,8 @@ export function LoginPage() {
       subtitle="Войдите, чтобы видеть свои события"
       footer={
         <Flex direction="column" gap={1} align="center">
-          <Text color="fg.muted">Нет аккаунта?</Text>
-          <Button variant="plain" colorPalette="blue" onClick={() => navigate("/register")}>
+          <Text color="fg.muted" fontSize="md" fontStyle="italic" > У Вас до сих пор нет аккаунта?</Text>
+          <Button variant="outline" colorPalette="blue" width={"full"} onClick={() => navigate("/register")}>
             Зарегистрироваться
           </Button>
         </Flex>

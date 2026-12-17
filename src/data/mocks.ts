@@ -9,10 +9,6 @@
 import { format, addDays } from "date-fns";
 import type { CalendarEvent } from "../types";
 
-/* ------------------------------------------------------------------ */
-/*  Утилиты                                                            */
-/* ------------------------------------------------------------------ */
-
 /**
  * Генерирует ISO-дату (YYYY-MM-DD) относительно todayOffset дней
  * от «сегодня» (по умолчанию — сегодня).
@@ -28,7 +24,7 @@ function isoDate(todayOffset: number): string {
 /* ------------------------------------------------------------------ */
 
 export const MOCK_EVENTS: CalendarEvent[] = [
-  // === Неделя 1 ===
+
   {
     id: "mock-1",
     userId: "demo-user",
@@ -97,8 +93,6 @@ export const MOCK_EVENTS: CalendarEvent[] = [
     endTime: "20:00",
     type: "travel",
   },
-
-  // === Неделя 2 ===
   {
     id: "mock-8",
     userId: "demo-user",
@@ -164,8 +158,6 @@ export const MOCK_EVENTS: CalendarEvent[] = [
     endTime: "22:00",
     type: "other",
   },
-
-  // === Неделя 3 ===
   {
     id: "mock-15",
     userId: "demo-user",

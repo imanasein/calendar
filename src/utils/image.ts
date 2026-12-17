@@ -1,5 +1,4 @@
-/** Максимальный размер стороны аватара в пикселях */
-const MAX_AVATAR_SIZE = 256;
+import { MAX_AVATAR_SIZE } from "./constants";
 
 /**
  * Читает файл изображения и возвращает сжатый data URL (JPEG).

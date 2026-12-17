@@ -1,8 +1,5 @@
 import type { CalendarEvent, User } from "../types";
-
-const USERS_KEY = "calendar.users";
-const SESSION_KEY = "calendar.session.userId";
-const EVENTS_KEY = "calendar.events";
+import { STORAGE_KEYS } from "./constants";
 
 /** Доступен ли localStorage (защита от SSR и приватного режима) */
 function isBrowser(): boolean {
@@ -31,30 +28,30 @@ function writeJson<T>(key: string, value: T): void {
 
 /** Загружает список зарегистрированных пользователей */
 export function loadUsers(): User[] {
-  return readJson<User[]>(USERS_KEY, []);
+  return readJson<User[]>(STORAGE_KEYS.USERS, []);
 }
 
 /** Сохраняет список пользователей */
 export function saveUsers(users: User[]): void {
-  writeJson(USERS_KEY, users);
+  writeJson(STORAGE_KEYS.USERS, users);
 }
 
 /** Загружает id текущего авторизованного пользователя */
 export function loadCurrentUserId(): string | null {
-  return readJson<string | null>(SESSION_KEY, null);
+  return readJson<string | null>(STORAGE_KEYS.SESSION, null);
 }
 
 /** Сохраняет id текущего пользователя (null — выход) */
 export function saveCurrentUserId(id: string | null): void {
-  writeJson(SESSION_KEY, id);
+  writeJson(STORAGE_KEYS.SESSION, id);
 }
 
 /** Загружает все события из хранилища */
 export function loadEvents(): CalendarEvent[] {
-  return readJson<CalendarEvent[]>(EVENTS_KEY, []);
+  return readJson<CalendarEvent[]>(STORAGE_KEYS.EVENTS, []);
 }
 
 /** Сохраняет события в хранилище */
 export function saveEvents(events: CalendarEvent[]): void {
-  writeJson(EVENTS_KEY, events);
+  writeJson(STORAGE_KEYS.EVENTS, events);
 }

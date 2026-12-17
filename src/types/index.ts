@@ -2,6 +2,10 @@
 /*  Calendar Event App — shared types                                  */
 /* ------------------------------------------------------------------ */
 
+import { EVENT_COLOR_PALETTE } from "../utils/constants";
+
+export { EVENT_COLOR_PALETTE };
+
 /* ================================================================== */
 /*  EventTypeConfig — единый источник правды для каждого типа события   */
 /* ================================================================== */
@@ -18,20 +22,6 @@ export interface EventTypeConfig {
   /** Иконка (имя компонента-иконки) */
   iconKey: string;
 }
-
-/**
- * Палитра цветов. Каждый ключ — название оттенка, значение — HEX.
- */
-export const EVENT_COLOR_PALETTE: Record<string, string> = {
-  coral: "#FF9595",
-  sunny: "#FFE98C",
-  sky: "#42BBFF",
-  leaf: "#8FE3A0",
-  lavender: "#C9A7EB",
-  mint: "#7FE0D4",
-  peach: "#FFBD8C",
-  periwinkle: "#B5B9FF",
-} as const;
 
 /**
  * Массив конфигураций всех типов событий.

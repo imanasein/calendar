@@ -15,8 +15,6 @@ interface CalendarGridProps {
   currentDate: Date;
   selectedDate: Date;
   events: CalendarEvent[];
-  /** Показывать ли метки событий в ячейках */
-  showEvents: boolean;
   onSelectDate: (date: Date) => void;
 }
 
@@ -24,7 +22,6 @@ export function CalendarGrid({
   currentDate,
   selectedDate,
   events,
-  showEvents,
   onSelectDate,
 }: CalendarGridProps) {
   const days = getMonthDays(currentDate);
@@ -58,7 +55,6 @@ export function CalendarGrid({
               isSelected={isSameDay(day, selectedDate)}
               isToday={isToday(day)}
               events={events.filter((event) => event.date === key)}
-              showEvents={showEvents}
               onSelect={() => onSelectDate(day)}
             />
           );

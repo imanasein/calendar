@@ -16,27 +16,11 @@ import {
   type EventType,
 } from "../../types";
 import {
-  BookOpenIcon,
-  BriefcaseIcon,
-  CakeIcon,
-  DumbbellIcon,
-  HeartPulseIcon,
-  PlaneIcon,
-  StarIcon,
-  UsersIcon,
-  type IconProps,
-} from "../icons/Icons";
-
-const ICONS: Record<EventType, (props: IconProps) => JSX.Element> = {
-  birthday: CakeIcon,
-  meeting: UsersIcon,
-  study: BookOpenIcon,
-  sport: DumbbellIcon,
-  work: BriefcaseIcon,
-  medical: HeartPulseIcon,
-  travel: PlaneIcon,
-  other: StarIcon,
-};
+  DEFAULT_DURATION_HOURS,
+  DEFAULT_END_TIME,
+  DEFAULT_START_TIME,
+  EVENT_ICONS,
+} from "../../utils/constants";
 
 interface EventDialogProps {
   open: boolean;
@@ -51,7 +35,7 @@ function pad(value: number): string {
   return value.toString().padStart(2, "0");
 }
 
-/** Прибавляет часы к времени HH:mm (с переходом через сутки) */
+/** Прибавляет часы к времени hh:mm (с переходом через сутки) */
 function addHours(time: string, hours: number): string {
   const [h, m] = time.split(":").map(Number);
   if (!Number.isFinite(h) || !Number.isFinite(m)) return time;
@@ -70,23 +54,13 @@ export function EventDialog({
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [date, setDate] = useState(defaultDate);
-  const [startTime, setStartTime] = useState("09:00");
-  const [endTime, setEndTime] = useState("10:00");
-  const [startDraft, setStartDraft] = useState("09:00");
-  const [endDraft, setEndDraft] = useState("10:00");
+  const [startTime, setStartTime] = useState(DEFAULT_START_TIME);
+  const [endTime, setEndTime] = useState(DEFAULT_END_TIME);
   const [type, setType] = useState<EventType>("meeting");
 
-  // Фиксация начала: окончание автоматически сдвигается на +1 час
-  const handleStartConfirm = () => {
-    setStartTime(startDraft);
-    const nextEnd = addHours(startDraft, 1);
-    setEndTime(nextEnd);
-    setEndDraft(nextEnd);
-  };
-
-  // Фиксация окончания выбранным значением
-  const handleEndConfirm = () => {
-    setEndTime(endDraft);
+  const handleStartTimeChange = (value: string) => {
+    setStartTime(value);
+    setEndTime(addHours(value, DEFAULT_DURATION_HOURS));
   };
 
   const handleSubmit = () => {
@@ -145,7 +119,7 @@ export function EventDialog({
                   </Text>
                   <Flex gap={2} wrap="wrap">
                     {EVENT_TYPE_CONFIGS.map((cfg) => {
-                      const Icon = ICONS[cfg.key as EventType];
+                      const Icon = EVENT_ICONS[cfg.key as EventType];
                       return (
                         <Button
                           key={cfg.key}
@@ -205,19 +179,9 @@ export function EventDialog({
                     </Text>
                     <Input
                       type="time"
-                      value={startDraft}
-                      onChange={(e) => setStartDraft(e.target.value)}
+                      value={startTime}
+                      onChange={(e) => handleStartTimeChange(e.target.value)}
                     />
-                    <Button
-                      mt={2}
-                      width="100%"
-                      size="sm"
-                      colorPalette="blue"
-                      borderRadius="xl"
-                      onClick={handleStartConfirm}
-                    >
-                      Выбрать
-                    </Button>
                   </Box>
                   <Box flex="1">
                     <Text mb={1} fontSize="sm" fontWeight="medium">
@@ -225,19 +189,9 @@ export function EventDialog({
                     </Text>
                     <Input
                       type="time"
-                      value={endDraft}
-                      onChange={(e) => setEndDraft(e.target.value)}
+                      value={endTime}
+                      onChange={(e) => setEndTime(e.target.value)}
                     />
-                    <Button
-                      mt={2}
-                      width="100%"
-                      size="sm"
-                      colorPalette="blue"
-                      borderRadius="xl"
-                      onClick={handleEndConfirm}
-                    >
-                      Выбрать
-                    </Button>
                   </Box>
                 </Flex>
 

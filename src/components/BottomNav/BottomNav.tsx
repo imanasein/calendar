@@ -1,7 +1,7 @@
 import { Box, Flex, IconButton, Text } from "@chakra-ui/react";
 import { useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAppSelector } from "../../store/hooks";
+import { useSelector } from "../../store/hooks";
 import { selectIsAuthenticated } from "../../store/selectors";
 import {
   CloseIcon,
@@ -34,7 +34,7 @@ const MENU_ROW_SPACE = "72px";
  */
 export function BottomNav({ onAdd }: BottomNavProps) {
   const navigate = useNavigate();
-  const isAuthenticated = useAppSelector(selectIsAuthenticated);
+  const isAuthenticated = useSelector(selectIsAuthenticated);
   const [open, setOpen] = useState(false);
 
   const close = () => setOpen(false);

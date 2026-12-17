@@ -35,7 +35,7 @@ export const selectAllEvents = (state: RootState): CalendarEvent[] =>
  */
 export const selectUserEvents = (state: RootState): CalendarEvent[] => {
   const userId = state.user.currentUserId;
-  if (!userId) return [];
+  if (!userId) return MOCK_EVENTS;
 
   const userOwnEvents = state.events.items.filter(
     (event) => event.userId === userId,

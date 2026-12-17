@@ -9,7 +9,7 @@ import {
   Text,
 } from "@chakra-ui/react";
 import { useNavigate } from "react-router-dom";
-import { useAppDispatch, useAppSelector } from "../store/hooks";
+import { useDispatch, useSelector } from "../store/hooks";
 import { logout, updateProfile } from "../store/userSlice";
 import { selectCurrentUser, selectUsers } from "../store/selectors";
 import { AuthLayout } from "../components/auth/AuthLayout";
@@ -22,15 +22,13 @@ import {
 } from "../components/icons/Icons";
 import { fileToAvatarDataUrl } from "../utils/image";
 
-/** Предустановленные аватары-эмодзи */
 const PRESET_AVATARS = ["😀", "🐱", "🐶", "🌸", "🚀", "⚽", "🎧", "🎨"];
 
-/** Защищённая страница профиля: аватар и редактирование данных аккаунта */
 export function ProfilePage() {
-  const dispatch = useAppDispatch();
+  const dispatch = useDispatch();
   const navigate = useNavigate();
-  const user = useAppSelector(selectCurrentUser);
-  const users = useAppSelector(selectUsers);
+  const user = useSelector(selectCurrentUser);
+  const users = useSelector(selectUsers);
 
   const [name, setName] = useState(user?.name ?? "");
   const [email, setEmail] = useState(user?.email ?? "");
@@ -46,7 +44,7 @@ export function ProfilePage() {
 
   const nameChanged = name.trim() !== (user?.name ?? "");
   const emailChanged = email.trim().toLowerCase() !== (user?.email ?? "");
-  const isDirty = nameChanged || emailChanged;
+  const isValueChanged = nameChanged || emailChanged;
 
   const handleSave = () => {
     setError(null);
@@ -209,7 +207,6 @@ export function ProfilePage() {
           </Flex>
         </Flex>
 
-        {/* Имя */}
         <Box>
           <Flex justify="space-between" align="center" mb={1}>
             <Text fontSize="sm" color="fg.muted">
@@ -249,7 +246,6 @@ export function ProfilePage() {
           )}
         </Box>
 
-        {/* Email */}
         <Box>
           <Flex justify="space-between" align="center" mb={1}>
             <Text fontSize="sm" color="fg.muted">
@@ -297,7 +293,7 @@ export function ProfilePage() {
         )}
 
         {/* Кнопка сохранения видна только при изменении имени или email */}
-        {isDirty && (
+        {isValueChanged && (
           <Button colorPalette="blue" width="100%" onClick={handleSave}>
             Сохранить изменения
           </Button>

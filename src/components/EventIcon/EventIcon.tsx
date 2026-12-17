@@ -1,28 +1,7 @@
 import { Box } from "@chakra-ui/react";
 import type { ReactElement } from "react";
 import { EVENT_TYPE_META, type EventType } from "../../types";
-import {
-  BookOpenIcon,
-  BriefcaseIcon,
-  CakeIcon,
-  DumbbellIcon,
-  HeartPulseIcon,
-  PlaneIcon,
-  StarIcon,
-  UsersIcon,
-  type IconProps,
-} from "../icons/Icons";
-
-const ICONS: Record<EventType, (props: IconProps) => ReactElement> = {
-  birthday: CakeIcon,
-  meeting: UsersIcon,
-  study: BookOpenIcon,
-  sport: DumbbellIcon,
-  work: BriefcaseIcon,
-  medical: HeartPulseIcon,
-  travel: PlaneIcon,
-  other: StarIcon,
-};
+import { EVENT_ICONS } from "../../utils/constants";
 
 interface EventIconProps {
   type: EventType;
@@ -34,7 +13,7 @@ interface EventIconProps {
  * Цвет задаётся на обёртке и наследуется svg через currentColor.
  */
 export function EventIcon({ type, boxSize = "1.5rem" }: EventIconProps) {
-  const Component = ICONS[type];
+  const Component = EVENT_ICONS[type];
 
   return (
     <Box

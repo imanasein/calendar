@@ -13,10 +13,9 @@ import {
   subMonths,
 } from "date-fns";
 import { ru } from "date-fns/locale";
+import { DATE_KEY_FORMAT, WEEK_STARTS_ON } from "./constants";
 
-export const DATE_KEY_FORMAT = "yyyy-MM-dd";
-/** Неделя начинается с понедельника */
-export const WEEK_STARTS_ON = 1 as const;
+export { DATE_KEY_FORMAT, WEEK_STARTS_ON };
 
 /** Преобразует дату в ключ вида yyyy-MM-dd */
 export function toDateKey(date: Date): string {

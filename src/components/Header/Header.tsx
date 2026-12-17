@@ -12,7 +12,7 @@ interface HeaderProps {
 export function Header({ title, onPrev, onNext }: HeaderProps) {
   return (
     <Flex justify="space-between" align="center" mb={4} gap={2}>
-      <Flex align="center" gap={1} minW={0}>
+      <Flex align="center" gap={7} minW={0}>
         <IconButton
           aria-label="Предыдущий месяц"
           variant="ghost"
