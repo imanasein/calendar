@@ -1,18 +1,28 @@
-export type EventColor =
-  | "coral"
-  | "sunny"
-  | "sky"
-  | "leaf"
-  | "lavender"
-  | "mint"
-  | "peach"
-  | "periwinkle";
+/* ------------------------------------------------------------------ */
+/*  Calendar Event App — shared types                                  */
+/* ------------------------------------------------------------------ */
+
+/* ================================================================== */
+/*  EventTypeConfig — единый источник правды для каждого типа события   */
+/* ================================================================== */
+
+export interface EventTypeConfig {
+  /** Уникальный идентификатор типа (используется в CalendarEvent.type) */
+  key: string;
+  /** Отображаемое название */
+  label: string;
+  /** Название цвета из палитры (ключ для EVENT_COLOR_PALETTE) */
+  colorKey: string;
+  /** Шестнадцатеричное представление цвета */
+  colorHex: string;
+  /** Иконка (имя компонента-иконки) */
+  iconKey: string;
+}
 
 /**
- * HEX-значения цветов событий. Подобраны так, чтобы не повторяться
- * и хорошо отличаться друг от друга.
+ * Палитра цветов. Каждый ключ — название оттенка, значение — HEX.
  */
-export const EVENT_COLOR_HEX: Record<EventColor, string> = {
+export const EVENT_COLOR_PALETTE: Record<string, string> = {
   coral: "#FF9595",
   sunny: "#FFE98C",
   sky: "#42BBFF",
@@ -21,83 +31,111 @@ export const EVENT_COLOR_HEX: Record<EventColor, string> = {
   mint: "#7FE0D4",
   peach: "#FFBD8C",
   periwinkle: "#B5B9FF",
-};
+} as const;
 
-/** Возвращает HEX-цвет события (с запасным вариантом для старых данных) */
-export function getEventColorHex(color: string): string {
-  return EVENT_COLOR_HEX[color as EventColor] ?? color;
-}
-
-/** Типы событий — определяют иконку и цвет метки */
-export const EVENT_TYPES = [
-  "birthday",
-  "meeting",
-  "study",
-  "sport",
-  "work",
-  "medical",
-  "travel",
-  "other",
+/**
+ * Массив конфигураций всех типов событий.
+ * Порядок определяет отображение в UI-селекторе.
+ *
+ * Этот массив — ЕДИНСТВЕННЫЙ источник правды: из него автоматически
+ * выводятся EventType, EVENT_TYPES, EVENT_TYPE_META, EVENT_COLOR_HEX.
+ */
+export const EVENT_TYPE_CONFIGS = [
+  { key: "birthday", label: "День рождения", colorKey: "coral", colorHex: EVENT_COLOR_PALETTE.coral, iconKey: "CakeIcon" },
+  { key: "meeting", label: "Встреча", colorKey: "sky", colorHex: EVENT_COLOR_PALETTE.sky, iconKey: "UsersIcon" },
+  { key: "study", label: "Занятия", colorKey: "lavender", colorHex: EVENT_COLOR_PALETTE.lavender, iconKey: "BookOpenIcon" },
+  { key: "sport", label: "Спорт", colorKey: "leaf", colorHex: EVENT_COLOR_PALETTE.leaf, iconKey: "DumbbellIcon" },
+  { key: "work", label: "Работа", colorKey: "periwinkle", colorHex: EVENT_COLOR_PALETTE.periwinkle, iconKey: "BriefcaseIcon" },
+  { key: "medical", label: "Здоровье", colorKey: "mint", colorHex: EVENT_COLOR_PALETTE.mint, iconKey: "HeartPulseIcon" },
+  { key: "travel", label: "Поездка", colorKey: "peach", colorHex: EVENT_COLOR_PALETTE.peach, iconKey: "PlaneIcon" },
+  { key: "other", label: "Другое", colorKey: "sunny", colorHex: EVENT_COLOR_PALETTE.sunny, iconKey: "StarIcon" },
 ] as const;
 
-export type EventType = (typeof EVENT_TYPES)[number];
+/* ------------------------------------------------------------------ */
+/*  Выводимые типы (автоматически из EVENT_TYPE_CONFIGS)               */
+/* ------------------------------------------------------------------ */
 
-export interface EventTypeMeta {
-  /** Человекочитаемое название типа */
-  label: string;
-  /** Цвет метки по умолчанию */
-  color: EventColor;
-}
+/** Допустимые значения типа события (строгая типизация из конфига) */
+export type EventType = (typeof EVENT_TYPE_CONFIGS)[number]["key"];
 
-/** Метаданные типов событий: подпись и цвет */
-export const EVENT_TYPE_META: Record<EventType, EventTypeMeta> = {
-  birthday: { label: "День рождения", color: "coral" },
-  meeting: { label: "Встреча", color: "sky" },
-  study: { label: "Занятия", color: "lavender" },
-  sport: { label: "Спорт", color: "leaf" },
-  work: { label: "Работа", color: "periwinkle" },
-  medical: { label: "Здоровье", color: "mint" },
-  travel: { label: "Поездка", color: "peach" },
-  other: { label: "Другое", color: "sunny" },
-};
+/** Список всех ключей типов — удобно для перебора в циклах */
+export const EVENT_TYPES: EventType[] = EVENT_TYPE_CONFIGS.map(
+  (cfg) => cfg.key,
+);
+
+/**
+ * Словарь «ключ типа → полная конфигурация».
+ * Ключи — строковые, приводятся к EventType для удобства.
+ */
+export const EVENT_TYPE_META: Record<string, EventTypeConfig> = Object.fromEntries(
+  EVENT_TYPE_CONFIGS.map((cfg) => [cfg.key, cfg]),
+) as Record<EventType, EventTypeConfig>;
+
+/**
+ * Словарь «ключ цвета → HEX-значение».
+ * Выводится из EVENT_TYPE_CONFIGS, чтобы не дублировать HEX-коды.
+ */
+export const EVENT_COLOR_HEX: Record<string, string> = Object.fromEntries(
+  EVENT_TYPE_CONFIGS.map((cfg) => [cfg.colorKey, cfg.colorHex]),
+) as Record<string, string>;
+
+/**
+ * Словарь «ключ иконки → имя React-компонента».
+ * Используется в EventDialog и EventIcon для динамического рендера.
+ */
+export const EVENT_ICON_MAP: Record<string, string> = Object.fromEntries(
+  EVENT_TYPE_CONFIGS.map((cfg) => [cfg.key, cfg.iconKey]),
+);
+
+/* ================================================================== */
+/*  Domain types                                                       */
+/* ================================================================== */
 
 export interface CalendarEvent {
   /** Уникальный идентификатор события */
   id: string;
-  /** Владелец события (id пользователя) */
+  /** ID пользователя, которому принадлежит событие */
   userId: string;
-  /** Название события */
+  /** Заголовок события */
   title: string;
-  /** Описание (необязательно) */
+  /** Необязательное описание */
   description?: string;
-  /** Дата события в формате yyyy-MM-dd */
+  /** Дата в формате ISO (YYYY-MM-DD) */
   date: string;
-  /** Время начала в формате HH:mm */
+  /** Время начала (HH:mm) */
   startTime?: string;
-  /** Время окончания в формате HH:mm */
+  /** Время окончания (HH:mm) */
   endTime?: string;
-  /** Тип события (иконка) */
+  /** Тип события (ключ из EVENT_TYPE_CONFIGS) */
   type: EventType;
-  /** Цвет метки события */
-  color: EventColor;
 }
 
 export interface User {
-  /** Уникальный идентификатор пользователя */
   id: string;
-  /** Имя пользователя */
   name: string;
-  /** Email (используется как логин, хранится в нижнем регистре) */
   email: string;
-  /** Аватар: data URL изображения или эмодзи (необязательно) */
   avatar?: string;
-  /**
-   * Пароль в открытом виде.
-   * ВАЖНО: только для демонстрации. В реальном приложении храните хэш.
-   */
   password: string;
-  /** Дата регистрации (ISO) */
   createdAt: string;
 }
 
-export type AuthStatus = "idle" | "loading" | "authenticated" | "error";
+export type AuthStatus =
+  | "idle"
+  | "loading"
+  | "authenticated"
+  | "error";
+
+/* ================================================================== */
+/*  Utility helpers                                                    */
+/* ================================================================== */
+
+/** Получить HEX-цвет по ключу типа или ключу цвета */
+export function getEventColorHex(key: string): string {
+  // Сначала ищем в мета-конфиге типа
+  const meta = EVENT_TYPE_META[key];
+  if (meta) return meta.colorHex;
+  // Затем в палитре по ключу цвета
+  if (key in EVENT_COLOR_PALETTE) return EVENT_COLOR_PALETTE[key];
+  // Fallback — возвращаем как есть (пользовательский цвет)
+  return key;
+}

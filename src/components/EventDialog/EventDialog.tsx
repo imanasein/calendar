@@ -10,9 +10,8 @@ import {
   Textarea,
 } from "@chakra-ui/react";
 import {
-  EVENT_COLOR_HEX,
+  EVENT_TYPE_CONFIGS,
   EVENT_TYPE_META,
-  EVENT_TYPES,
   type CalendarEvent,
   type EventType,
 } from "../../types";
@@ -90,8 +89,6 @@ export function EventDialog({
     setEndTime(endDraft);
   };
 
-  // Форма инициализируется значениями по умолчанию. Родитель перемонтирует
-  // диалог через key при каждом открытии — состояние сбрасывается автоматически.
   const handleSubmit = () => {
     if (!title.trim()) return;
 
@@ -103,7 +100,7 @@ export function EventDialog({
       startTime: startTime || undefined,
       endTime: endTime || undefined,
       type,
-      color: EVENT_TYPE_META[type].color,
+      color: EVENT_TYPE_META[type].colorKey,
     });
     onOpenChange(false);
   };
@@ -147,16 +144,15 @@ export function EventDialog({
                     Тип события
                   </Text>
                   <Flex gap={2} wrap="wrap">
-                    {EVENT_TYPES.map((value) => {
-                      const hex = EVENT_COLOR_HEX[EVENT_TYPE_META[value].color];
-                      const Icon = ICONS[value];
+                    {EVENT_TYPE_CONFIGS.map((cfg) => {
+                      const Icon = ICONS[cfg.key as EventType];
                       return (
                         <Button
-                          key={value}
+                          key={cfg.key}
                           size="sm"
-                          bg={hex}
+                          bg={cfg.colorHex}
                           color="#1A202C"
-                          onClick={() => setType(value)}
+                          onClick={() => setType(cfg.key as EventType)}
                           flexGrow={1}
                           flexBasis="calc(25% - 0.375rem)"
                           minW="0"
@@ -164,10 +160,10 @@ export function EventDialog({
                           py={2}
                           fontSize="xs"
                           borderWidth="2px"
-                          borderColor={type === value ? "fg" : "transparent"}
-                          fontWeight={type === value ? "bold" : "medium"}
+                          borderColor={type === cfg.key ? "fg" : "transparent"}
+                          fontWeight={type === cfg.key ? "bold" : "medium"}
                           borderRadius="xl"
-                          _hover={{ bg: hex, opacity: 0.9 }}
+                          _hover={{ bg: cfg.colorHex, opacity: 0.9 }}
                           justifyContent="center"
                         >
                           <Flex
@@ -182,7 +178,7 @@ export function EventDialog({
                               fontWeight="medium"
                               display={{ base: "none", md: "inline" }}
                             >
-                              {EVENT_TYPE_META[value].label}
+                              {cfg.label}
                             </Text>
                           </Flex>
                         </Button>

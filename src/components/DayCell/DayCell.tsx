@@ -87,7 +87,7 @@ export function DayCell({
               key={event.id}
               boxSize="6px"
               borderRadius="full"
-              bg={getEventColorHex(event.color)}
+              bg={getEventColorHex(event.type)}
               flexShrink={0}
             />
           ))}

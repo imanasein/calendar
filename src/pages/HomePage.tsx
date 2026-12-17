@@ -18,6 +18,7 @@ import {
   selectCurrentUser,
   selectCurrentUserId,
   selectIsAuthenticated,
+  selectUserEvents,
 } from "../store/selectors";
 import type { CalendarEvent } from "../types";
 import {
@@ -42,6 +43,7 @@ export function HomePage() {
   const currentDateIso = useAppSelector((state) => state.calendar.currentDate);
   const selectedDateKey = useAppSelector((state) => state.calendar.selectedDate);
   const allEvents = useAppSelector(selectAllEvents);
+  const userEvents = useAppSelector(selectUserEvents);
   const currentUser = useAppSelector(selectCurrentUser);
   const currentUserId = useAppSelector(selectCurrentUserId);
   const isAuthenticated = useAppSelector(selectIsAuthenticated);
@@ -58,15 +60,6 @@ export function HomePage() {
 
   // Название праздника для выбранной даты (из публичного API)
   const holiday = useHoliday(selectedDate);
-
-  // События видны только авторизованному пользователю и только его собственные
-  const userEvents = useMemo(
-    () =>
-      currentUserId
-        ? allEvents.filter((event) => event.userId === currentUserId)
-        : [],
-    [allEvents, currentUserId],
-  );
 
   const dayEvents = useMemo(
     () => userEvents.filter((event) => event.date === selectedDateKey),

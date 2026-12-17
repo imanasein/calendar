@@ -30,7 +30,7 @@ export function EventList({ events, onDelete }: EventListProps) {
           py={2}
           bg="bg.panel"
           borderWidth="2px"
-          borderColor={getEventColorHex(event.color)}
+          borderColor={getEventColorHex(event.type)}
           borderRadius="lg"
         >
           <EventIcon type={event.type} boxSize="1.75rem" />

@@ -1,6 +1,6 @@
 import { Box } from "@chakra-ui/react";
 import type { ReactElement } from "react";
-import { EVENT_COLOR_HEX, EVENT_TYPE_META, type EventType } from "../../types";
+import { EVENT_TYPE_META, type EventType } from "../../types";
 import {
   BookOpenIcon,
   BriefcaseIcon,
@@ -44,7 +44,7 @@ export function EventIcon({ type, boxSize = "1.5rem" }: EventIconProps) {
       justifyContent="center"
       flexShrink={0}
       lineHeight={0}
-      color={EVENT_COLOR_HEX[EVENT_TYPE_META[type].color]}
+      color={EVENT_TYPE_META[type].colorHex}
     >
       <Component style={{ width: boxSize, height: boxSize }} />
     </Box>
