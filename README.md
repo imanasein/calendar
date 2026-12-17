@@ -158,3 +158,4 @@ npm run lint
 | medical    | Здоровье      | mint       | #7FE0D4  | HeartPulseIcon |
 | travel     | Поездка       | peach      | #FFBD8C  | PlaneIcon      |
 | other      | Другое        | sunny      | #FFE98C  | StarIcon       |
+ 

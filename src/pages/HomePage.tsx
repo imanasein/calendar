@@ -5,6 +5,7 @@ import {
   Flex,
   Heading,
   IconButton,
+  Image,
   Text,
 } from "@chakra-ui/react";
 import { format } from "date-fns";
@@ -96,15 +97,51 @@ export function HomePage() {
     <Box minH="100vh" bg="bg.subtle" pb="140px">
       <Box maxW="520px" mx="auto" px={4} pt={5}>
         <Flex justify="space-between" align="center" mb={4} gap={2}>
-          <Text
-            fontWeight="semibold"
-            overflow="hidden"
-            whiteSpace="nowrap"
-            textOverflow="ellipsis"
-            minW={0}
-          >
-            {currentUser ? currentUser.name : "Гость"}
-          </Text>
+          {currentUser ? (
+            <Flex align="center" gap={2} minW={0}>
+              <Box
+                boxSize="32px"
+                borderRadius="full"
+                overflow="hidden"
+                bg="blue.subtle"
+                color="blue.fg"
+                display="flex"
+                alignItems="center"
+                justifyContent="center"
+                flexShrink={0}
+              >
+                {currentUser.avatar ? (
+                  currentUser.avatar.startsWith("data:") ? (
+                    <Image
+                      src={currentUser.avatar}
+                      alt="Аватар"
+                      boxSize="100%"
+                      objectFit="cover"
+                    />
+                  ) : (
+                    <Text fontSize="xl" lineHeight="1">
+                      {currentUser.avatar}
+                    </Text>
+                  )
+                ) : (
+                  <Text fontSize="sm" fontWeight="bold">
+                    {currentUser.name.trim().charAt(0).toUpperCase() || "?"}
+                  </Text>
+                )}
+              </Box>
+              <Text
+                fontWeight="semibold"
+                overflow="hidden"
+                whiteSpace="nowrap"
+                textOverflow="ellipsis"
+                minW={0}
+              >
+                {currentUser.name}
+              </Text>
+            </Flex>
+          ) : (
+            <Text fontWeight="semibold">Гость</Text>
+          )}
 
           {currentUser ? (
             <IconButton
