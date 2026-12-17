@@ -14,15 +14,15 @@
 
 ## Стек технологий
 
-| Компонент        | Технология                          |
-| ---------------- | ----------------------------------- |
-| Фреймворк        | React 19 + TypeScript               |
-| Сборщик          | Vite 8                              |
+| Компонент             | Технология                     |
+| --------------------- | ------------------------------ |
+| Фреймворк             | React 19 + TypeScript          |
+| Сборщик               | Vite 8                         |
 | Управление состоянием | Redux Toolkit + react-redux    |
-| UI-библиотека    | Chakra UI v3                        |
-| Роутинг          | React Router DOM v7                 |
-| Даты             | date-fns v4                         |
-| Стили            | CSS-in-JS (Chakra UI Theme)         |
+| UI-библиотека         | Chakra UI v3                   |
+| Роутинг               | React Router DOM v7            |
+| Даты                  | date-fns v4                    |
+| Стили                 | CSS-in-JS (Chakra UI Theme)    |
 
 ## Структура проекта
 
@@ -148,13 +148,13 @@ npm run lint
 
 ## Типы событий
 
-| Ключ       | Название    | Цвет    | HEX      | Иконка         |
-| ---------- | ----------- | ------- | -------- | -------------- |
-| birthday   | День рождения | coral | #FF9595  | CakeIcon       |
-| meeting    | Встреча     | sky     | #42BBFF  | UsersIcon      |
-| study      | Занятия     | lavender| #C9A7EB  | BookOpenIcon   |
-| sport      | Спорт       | leaf    | #8FE3A0  | DumbbellIcon   |
-| work       | Работа      | periwinkle | #B5B9FF | BriefcaseIcon  |
-| medical    | Здоровье    | mint    | #7FE0D4  | HeartPulseIcon |
-| travel     | Поездка     | peach   | #FFBD8C  | PlaneIcon      |
-| other      | Другое      | sunny   | #FFE98C  | StarIcon       |
+| Ключ       | Название      | Цвет       | HEX        | Иконка         |
+| ---------- | ------------- | ---------- | ---------- | -------------- |
+| birthday   | День рождения | coral      | #FF9595  | CakeIcon       |
+| meeting    | Встреча       | sky        | #42BBFF  | UsersIcon      |
+| study      | Занятия       | lavender   | #C9A7EB  | BookOpenIcon   |
+| sport      | Спорт         | leaf       | #8FE3A0  | DumbbellIcon   |
+| work       | Работа        | periwinkle | #B5B9FF  | BriefcaseIcon  |
+| medical    | Здоровье      | mint       | #7FE0D4  | HeartPulseIcon |
+| travel     | Поездка       | peach      | #FFBD8C  | PlaneIcon      |
+| other      | Другое        | sunny      | #FFE98C  | StarIcon       |
