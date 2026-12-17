@@ -19,7 +19,6 @@ import type { CalendarEvent } from "../types";
  */
 function isoDate(todayOffset: number): string {
   const base = new Date();
-  base.setFullYear(2025, 11, 17); // фиксированная дата для стабильности
   base.setDate(base.getDate() + todayOffset);
   return format(base, "yyyy-MM-dd");
 }

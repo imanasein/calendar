@@ -1,5 +1,6 @@
 import type { CalendarEvent, User } from "../types";
 import type { RootState } from "./index";
+import { MOCK_EVENTS } from "../data/mocks";
 
 /** Текущий авторизованный пользователь или null */
 export const selectCurrentUser = (state: RootState): User | null =>
@@ -28,10 +29,22 @@ export const selectAllEvents = (state: RootState): CalendarEvent[] =>
 
 /**
  * События текущего пользователя.
+ * Если у пользователя нет своих событий — возвращает моковые данные
+ * для демонстрации функциональности.
  * Возвращает новый массив — используйте совместно с useMemo.
  */
 export const selectUserEvents = (state: RootState): CalendarEvent[] => {
   const userId = state.user.currentUserId;
   if (!userId) return [];
-  return state.events.items.filter((event) => event.userId === userId);
+
+  const userOwnEvents = state.events.items.filter(
+    (event) => event.userId === userId,
+  );
+
+  // Если пользователь ещё не создал событий — показываем моковые
+  if (userOwnEvents.length === 0) {
+    return MOCK_EVENTS;
+  }
+
+  return userOwnEvents;
 };
