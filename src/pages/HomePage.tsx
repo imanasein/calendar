@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Text, Box, Button, Flex } from "@chakra-ui/react";
 import {
   startOfWeek,
@@ -10,7 +10,12 @@ import {
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "../store/hooks";
 import { setCurrentDate, setSelectedDate } from "../store/calendarSlice";
-import { addEvent, removeEvent } from "../store/eventsSlice";
+import {
+  fetchEvents,
+  createEvent,
+  deleteEvent,
+  type EventsState,
+} from "../store/eventsSlice";
 import {
   selectCurrentUser,
   selectCurrentUserId,
@@ -43,6 +48,9 @@ export function HomePage() {
   const currentUser = useSelector(selectCurrentUser);
   const currentUserId = useSelector(selectCurrentUserId);
   const isAuthenticated = useSelector(selectIsAuthenticated);
+  const eventsLoading = useSelector(
+    (state: { events: EventsState }) => state.events.loading,
+  );
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [formKey, setFormKey] = useState(0);
@@ -97,6 +105,13 @@ export function HomePage() {
       .sort((a, b) => a.date.localeCompare(b.date));
   }, [userEvents, selectedDateKey]);
 
+  // Загрузка событий при авторизации
+  useEffect(() => {
+    if (currentUserId) {
+      dispatch(fetchEvents(currentUserId));
+    }
+  }, [currentUserId, dispatch]);
+
   const openDialog = () => {
     setFormKey((key) => key + 1);
     setDialogOpen(true);
@@ -114,13 +129,14 @@ export function HomePage() {
     dispatch(setCurrentDate(addMonths(currentDate, 1).toISOString()));
   };
 
-  const handleAddEvent = (event: Omit<CalendarEvent, "id">) => {
-    dispatch(addEvent(event));
+  const handleAddEvent = async (event: Omit<CalendarEvent, "id">) => {
+    await dispatch(createEvent(event));
     dispatch(setSelectedDate(event.date));
+    setDialogOpen(false);
   };
 
-  const handleDeleteEvent = (id: string) => {
-    dispatch(removeEvent(id));
+  const handleDeleteEvent = async (id: string) => {
+    await dispatch(deleteEvent(id));
   };
 
   return (

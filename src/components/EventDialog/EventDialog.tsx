@@ -27,7 +27,7 @@ interface EventDialogProps {
   onOpenChange: (open: boolean) => void;
   userId: string;
   defaultDate: string;
-  onSubmit: (event: Omit<CalendarEvent, "id">) => void;
+  onSubmit: (event: Omit<CalendarEvent, "id">) => Promise<void> | void;
 }
 
 /** Двузначное представление числа */
@@ -63,10 +63,10 @@ export function EventDialog({
     setEndTime(addHours(value, DEFAULT_DURATION_HOURS));
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!title.trim()) return;
 
-    onSubmit({
+    await onSubmit({
       userId,
       title: title.trim(),
       description: description.trim() || undefined,
@@ -74,7 +74,6 @@ export function EventDialog({
       startTime: startTime || undefined,
       endTime: endTime || undefined,
       type,
-      color: EVENT_TYPE_META[type].colorKey,
     });
     onOpenChange(false);
   };

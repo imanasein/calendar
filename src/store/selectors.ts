@@ -1,15 +1,21 @@
-import type { CalendarEvent, User } from "../types";
+import type { CalendarEvent } from "../types";
 import type { RootState } from "./index";
-import { MOCK_EVENTS } from "../data/mocks";
 
 /** Текущий авторизованный пользователь или null */
-export const selectCurrentUser = (state: RootState): User | null =>
-  state.user.users.find((user) => user.id === state.user.currentUserId) ?? null;
+export const selectCurrentUser = (state: RootState) => {
+  const { profile, currentUserId } = state.user;
+  if (!currentUserId || !profile) return null;
+  return {
+    id: currentUserId,
+    name: profile.name,
+    email: profile.email,
+    avatar: profile.avatar ?? undefined,
+    password: "",
+    createdAt: "",
+  };
+};
 
-/** Все зарегистрированные пользователи */
-export const selectUsers = (state: RootState): User[] => state.user.users;
-
-/** id текущего пользователя или null */
+/** ID текущего пользователя или null */
 export const selectCurrentUserId = (state: RootState): string | null =>
   state.user.currentUserId;
 
@@ -29,22 +35,11 @@ export const selectAllEvents = (state: RootState): CalendarEvent[] =>
 
 /**
  * События текущего пользователя.
- * Если у пользователя нет своих событий — возвращает моковые данные
- * для демонстрации функциональности.
  * Возвращает новый массив — используйте совместно с useMemo.
  */
 export const selectUserEvents = (state: RootState): CalendarEvent[] => {
   const userId = state.user.currentUserId;
-  if (!userId) return MOCK_EVENTS;
+  if (!userId) return [];
 
-  const userOwnEvents = state.events.items.filter(
-    (event) => event.userId === userId,
-  );
-
-  // Если пользователь ещё не создал событий — показываем моковые
-  if (userOwnEvents.length === 0) {
-    return MOCK_EVENTS;
-  }
-
-  return userOwnEvents;
+  return state.events.items.filter((event) => event.userId === userId);
 };

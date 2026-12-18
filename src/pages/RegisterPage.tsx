@@ -2,8 +2,8 @@ import { useState, type FormEvent } from "react";
 import { Button, Flex, Input, Text } from "@chakra-ui/react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "../store/hooks";
-import { clearError, register } from "../store/userSlice";
-import { selectAuthError } from "../store/selectors";
+import { clearError, register, initializeAuth } from "../store/userSlice";
+import { selectAuthError, selectAuthStatus } from "../store/selectors";
 import { AuthLayout } from "../components/auth/AuthLayout";
 
 /** Страница регистрации нового пользователя */
@@ -11,6 +11,7 @@ export function RegisterPage() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const authError = useSelector(selectAuthError);
+  const status = useSelector(selectAuthStatus);
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -18,7 +19,7 @@ export function RegisterPage() {
   const [confirm, setConfirm] = useState("");
   const [localError, setLocalError] = useState<string | null>(null);
 
-  const handleSubmit = (event: FormEvent) => {
+  const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
     setLocalError(null);
 
@@ -40,7 +41,10 @@ export function RegisterPage() {
     }
 
     dispatch(clearError());
-    dispatch(register({ name, email, password }));
+    const result = await dispatch(register({ name, email, password }));
+    if (register.fulfilled.match(result)) {
+      navigate("/");
+    }
   };
 
   const error = localError ?? authError;
@@ -124,7 +128,12 @@ export function RegisterPage() {
             </Text>
           )}
 
-          <Button type="submit" colorPalette="blue" width="100%">
+          <Button
+            type="submit"
+            colorPalette="blue"
+            width="100%"
+            loading={status === "loading"}
+          >
             Зарегистрироваться
           </Button>
         </Flex>

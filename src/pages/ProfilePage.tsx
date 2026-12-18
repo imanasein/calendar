@@ -11,7 +11,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "../store/hooks";
 import { logout, updateProfile } from "../store/userSlice";
-import { selectCurrentUser, selectUsers } from "../store/selectors";
+import { selectCurrentUser, selectCurrentUserId } from "../store/selectors";
 import { AuthLayout } from "../components/auth/AuthLayout";
 import {
   CameraIcon,
@@ -28,7 +28,7 @@ export function ProfilePage() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const user = useSelector(selectCurrentUser);
-  const users = useSelector(selectUsers);
+  const userId = useSelector(selectCurrentUserId);
 
   const [name, setName] = useState(user?.name ?? "");
   const [email, setEmail] = useState(user?.email ?? "");
@@ -37,8 +37,8 @@ export function ProfilePage() {
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleLogout = () => {
-    dispatch(logout());
+  const handleLogout = async () => {
+    await dispatch(logout());
     navigate("/");
   };
 
@@ -46,7 +46,7 @@ export function ProfilePage() {
   const emailChanged = email.trim().toLowerCase() !== (user?.email ?? "");
   const isValueChanged = nameChanged || emailChanged;
 
-  const handleSave = () => {
+  const handleSave = async () => {
     setError(null);
     const trimmedName = name.trim();
     const trimmedEmail = email.trim().toLowerCase();
@@ -59,14 +59,14 @@ export function ProfilePage() {
       setError("Укажите email");
       return;
     }
-    if (
-      users.some((item) => item.id !== user?.id && item.email === trimmedEmail)
-    ) {
-      setError("Пользователь с таким email уже существует");
-      return;
-    }
 
-    dispatch(updateProfile({ name: trimmedName, email: trimmedEmail }));
+    await dispatch(
+      updateProfile({
+        userId: userId!,
+        name: trimmedName,
+        email: trimmedEmail,
+      }),
+    );
     setEditingName(false);
     setEditingEmail(false);
   };
@@ -80,20 +80,26 @@ export function ProfilePage() {
     setError(null);
     try {
       const dataUrl = await fileToAvatarDataUrl(file);
-      dispatch(updateProfile({ avatar: dataUrl }));
+      await dispatch(
+        updateProfile({ userId: userId!, avatar: dataUrl }),
+      );
     } catch {
       setError("Не удалось загрузить изображение");
     }
   };
 
-  const handlePreset = (emoji: string) => {
+  const handlePreset = async (emoji: string) => {
     setError(null);
-    dispatch(updateProfile({ avatar: emoji }));
+    await dispatch(
+      updateProfile({ userId: userId!, avatar: emoji }),
+    );
   };
 
-  const handleRemoveAvatar = () => {
+  const handleRemoveAvatar = async () => {
     setError(null);
-    dispatch(updateProfile({ avatar: "" }));
+    await dispatch(
+      updateProfile({ userId: userId!, avatar: "" }),
+    );
   };
 
   const avatar = user?.avatar ?? "";

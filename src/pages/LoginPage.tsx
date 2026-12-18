@@ -2,8 +2,8 @@ import { useState, type FormEvent } from "react";
 import { Button, Flex, Input, Text } from "@chakra-ui/react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "../store/hooks";
-import { clearError, login } from "../store/userSlice";
-import { selectAuthError } from "../store/selectors";
+import { clearError, login, initializeAuth } from "../store/userSlice";
+import { selectAuthError, selectAuthStatus } from "../store/selectors";
 import { AuthLayout } from "../components/auth/AuthLayout";
 
 /** Страница входа в приложение */
@@ -11,15 +11,19 @@ export function LoginPage() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const error = useSelector(selectAuthError);
+  const status = useSelector(selectAuthStatus);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  const handleSubmit = (event: FormEvent) => {
+  const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
     if (!email.trim() || !password) return;
     dispatch(clearError());
-    dispatch(login({ email, password }));
+    const result = await dispatch(login({ email, password }));
+    if (login.fulfilled.match(result)) {
+      navigate("/");
+    }
   };
 
   return (
@@ -77,13 +81,14 @@ export function LoginPage() {
             </Text>
           )}
 
-          <Button type="submit" colorPalette="blue" width="100%">
+          <Button
+            type="submit"
+            colorPalette="blue"
+            width="100%"
+            loading={status === "loading"}
+          >
             Войти
           </Button>
-
-          <Text fontSize="xs" color="fg.muted" textAlign="center">
-            Демо-аккаунт: demo@calendar.app / demo1234
-          </Text>
         </Flex>
       </form>
     </AuthLayout>

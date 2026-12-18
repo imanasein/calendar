@@ -1,6 +1,15 @@
-import { createSlice, nanoid, type PayloadAction } from "@reduxjs/toolkit";
-import type { AuthStatus, User } from "../types";
-import { loadCurrentUserId, loadUsers } from "../utils/storage";
+import { createSlice, createAsyncThunk, type PayloadAction } from "@reduxjs/toolkit";
+import type { User as SupabaseUser } from "@supabase/auth-ui-shared";
+import type { AuthStatus } from "../types";
+import {
+  signUp as supabaseSignUp,
+  signIn as supabaseSignIn,
+  signOut as supabaseSignOut,
+  getCurrentUser,
+  updateProfile as supabaseUpdateProfile,
+  onAuthStateChange,
+  getSession,
+} from "../api/supabaseAuth";
 
 export interface RegisterPayload {
   name: string;
@@ -22,9 +31,18 @@ export interface UpdateProfilePayload {
   avatar?: string;
 }
 
+/** Профиль из таблицы profiles */
+interface Profile {
+  name: string;
+  email: string;
+  avatar: string | null;
+}
+
 export interface UserState {
-  /** Все зарегистрированные пользователи */
-  users: User[];
+  /** Текущий Supabase-пользователь */
+  supabaseUser: SupabaseUser | null;
+  /** Данные профиля */
+  profile: Profile | null;
   /** id текущего авторизованного пользователя */
   currentUserId: string | null;
   /** Статус авторизации */
@@ -33,95 +51,198 @@ export interface UserState {
   error: string | null;
 }
 
-/** Демонстрационный аккаунт — создаётся при первом запуске */
-const DEMO_USER: User = {
-  id: "demo-user",
-  name: "Демо Пользователь",
-  email: "demo@calendar.app",
-  password: "demo1234",
-  createdAt: new Date().toISOString(),
-};
-
-function getInitialUsers(): User[] {
-  const stored = loadUsers();
-  return stored.length > 0 ? stored : [DEMO_USER];
-}
-
 const initialState: UserState = {
-  users: getInitialUsers(),
-  currentUserId: loadCurrentUserId(),
+  supabaseUser: null,
+  profile: null,
+  currentUserId: null,
   status: "idle",
   error: null,
 };
+
+/** Восстановление сессии при загрузке приложения */
+export const initializeAuth = createAsyncThunk(
+  "user/initializeAuth",
+  async () => {
+    const session = await getSession();
+    if (!session?.user) {
+      return { user: null, profile: null };
+    }
+
+    const { user, profile, error } = await getCurrentUser();
+    if (error) {
+      throw new Error(error);
+    }
+
+    return { user, profile };
+  },
+);
+
+/** Регистрация нового пользователя */
+export const register = createAsyncThunk(
+  "user/register",
+  async (
+    payload: RegisterPayload,
+    { rejectWithValue },
+  ): Promise<{ user: SupabaseUser; profile: Profile }> => {
+    const { user, error } = await supabaseSignUp(
+      payload.email,
+      payload.password,
+      payload.name,
+    );
+    if (error) {
+      return rejectWithValue(error);
+    }
+    if (!user) {
+      return rejectWithValue("Не удалось создать пользователя");
+    }
+
+    // Загружаем созданный профиль
+    const { profile: loadedProfile, error: profileError } = await getCurrentUser();
+    if (profileError || !loadedProfile) {
+      return rejectWithValue("Не удалось загрузить профиль");
+    }
+
+    return { user, profile: loadedProfile };
+  },
+);
+
+/** Вход в систему */
+export const login = createAsyncThunk(
+  "user/login",
+  async (payload: LoginPayload, { rejectWithValue }) => {
+    const { user, error } = await supabaseSignIn(payload.email, payload.password);
+    if (error) {
+      return rejectWithValue(error);
+    }
+    if (!user) {
+      return rejectWithValue("Не удалось войти");
+    }
+
+    const { profile, error: profileError } = await getCurrentUser();
+    if (profileError || !profile) {
+      return rejectWithValue("Не удалось загрузить профиль");
+    }
+
+    return { user, profile };
+  },
+);
+
+/** Выход из системы */
+export const logout = createAsyncThunk(
+  "user/logout",
+  async () => {
+    await supabaseSignOut();
+  },
+);
+
+/** Обновление профиля */
+export const updateProfile = createAsyncThunk(
+  "user/updateProfile",
+  async (
+    payload: UpdateProfilePayload & { userId: string },
+    { rejectWithValue },
+  ) => {
+    const { error } = await supabaseUpdateProfile(payload.userId, {
+      name: payload.name,
+      email: payload.email,
+      avatar: payload.avatar,
+    });
+    if (error) {
+      return rejectWithValue(error);
+    }
+
+    // Загружаем обновлённый профиль
+    const { profile, error: profileError } = await getCurrentUser();
+    if (profileError || !profile) {
+      return rejectWithValue("Не удалось загрузить профиль");
+    }
+
+    return profile;
+  },
+);
 
 const userSlice = createSlice({
   name: "user",
   initialState,
   reducers: {
-    register: {
-      reducer(state, action: PayloadAction<User>) {
-        const exists = state.users.some(
-          (user) => user.email === action.payload.email,
-        );
-        if (exists) {
-          state.status = "error";
-          state.error = "Пользователь с таким email уже зарегистрирован";
-          return;
-        }
-        state.users.push(action.payload);
-        state.currentUserId = action.payload.id;
-        state.status = "authenticated";
-        state.error = null;
-      },
-      prepare(payload: RegisterPayload) {
-        return {
-          payload: {
-            id: nanoid(),
-            name: payload.name.trim(),
-            email: payload.email.trim().toLowerCase(),
-            password: payload.password,
-            createdAt: new Date().toISOString(),
-          } satisfies User,
-        };
-      },
-    },
-    login(state, action: PayloadAction<LoginPayload>) {
-      const email = action.payload.email.trim().toLowerCase();
-      const user = state.users.find(
-        (item) =>
-          item.email === email && item.password === action.payload.password,
-      );
-      if (!user) {
-        state.status = "error";
-        state.error = "Неверный email или пароль";
-        return;
-      }
-      state.currentUserId = user.id;
-      state.status = "authenticated";
-      state.error = null;
-    },
-    logout(state) {
-      state.currentUserId = null;
-      state.status = "idle";
-      state.error = null;
-    },
-    updateProfile(state, action: PayloadAction<UpdateProfilePayload>) {
-      const user = state.users.find((item) => item.id === state.currentUserId);
-      if (!user) return;
-      const { name, email, avatar } = action.payload;
-      if (name !== undefined) user.name = name.trim();
-      if (email !== undefined) user.email = email.trim().toLowerCase();
-      if (avatar !== undefined) user.avatar = avatar;
-    },
     clearError(state) {
       state.error = null;
       if (state.status === "error") {
         state.status = "idle";
       }
     },
+    /** Обновить профиль локально (при onAuthStateChange) */
+    setProfile(state, action: PayloadAction<Profile | null>) {
+      state.profile = action.payload;
+      state.currentUserId = action.payload?.name ? state.currentUserId : state.currentUserId;
+    },
+  },
+  extraReducers: (builder) => {
+    builder
+      // Initialize
+      .addCase(initializeAuth.pending, (state) => {
+        state.status = "loading";
+      })
+      .addCase(initializeAuth.fulfilled, (state, action) => {
+        state.status = "idle";
+        if (action.payload.user) {
+          state.supabaseUser = action.payload.user;
+          state.profile = action.payload.profile;
+          state.currentUserId = action.payload.user.id;
+        }
+      })
+      .addCase(initializeAuth.rejected, (state) => {
+        state.status = "idle";
+        state.supabaseUser = null;
+        state.profile = null;
+        state.currentUserId = null;
+      })
+      // Register
+      .addCase(register.pending, (state) => {
+        state.status = "loading";
+        state.error = null;
+      })
+      .addCase(register.fulfilled, (state, action) => {
+        state.status = "authenticated";
+        state.supabaseUser = action.payload.user;
+        state.profile = action.payload.profile;
+        state.currentUserId = action.payload.user.id;
+      })
+      .addCase(register.rejected, (state, action) => {
+        state.status = "error";
+        state.error = action.payload as string;
+      })
+      // Login
+      .addCase(login.pending, (state) => {
+        state.status = "loading";
+        state.error = null;
+      })
+      .addCase(login.fulfilled, (state, action) => {
+        state.status = "authenticated";
+        state.supabaseUser = action.payload.user;
+        state.profile = action.payload.profile;
+        state.currentUserId = action.payload.user.id;
+      })
+      .addCase(login.rejected, (state, action) => {
+        state.status = "error";
+        state.error = action.payload as string;
+      })
+      // Logout
+      .addCase(logout.fulfilled, (state) => {
+        state.supabaseUser = null;
+        state.profile = null;
+        state.currentUserId = null;
+        state.status = "idle";
+      })
+      // Update Profile
+      .addCase(updateProfile.fulfilled, (state, action) => {
+        state.profile = action.payload;
+      })
+      .addCase(updateProfile.rejected, (state, action) => {
+        state.error = action.payload as string;
+      });
   },
 });
 
-export const { register, login, logout, updateProfile, clearError } =
-  userSlice.actions;
+export const { clearError, setProfile } = userSlice.actions;
 export default userSlice.reducer;
