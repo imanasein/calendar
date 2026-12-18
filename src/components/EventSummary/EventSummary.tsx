@@ -4,6 +4,7 @@ import { format } from "date-fns";
 import { ru } from "date-fns/locale";
 import { AnimatePresence, motion } from "framer-motion";
 import { getEventColorHex, type CalendarEvent } from "../../types";
+import { ChevronDownIcon, ChevronUpIcon } from "../icons/Icons";
 import { EventIcon } from "../EventIcon/EventIcon";
 
 interface EventSummaryProps {
@@ -32,7 +33,7 @@ export function EventSummary({
   return (
     <>
       <Flex justify="space-between" align="center" mt={3} mb={3} gap={2}>
-        <Flex align="center" gap={2}>
+        <Flex align="center" gap={7}>
           <Text fontSize="sm" color="fg.muted">
             {title}
           </Text>
@@ -40,8 +41,8 @@ export function EventSummary({
             as="span"
             fontSize="xs"
             fontWeight="semibold"
-            color="fg.muted"
-            bg="bg.muted"
+            color="white"
+            bg="blue.500"
             borderRadius="full"
             px={2}
             py={0.5}
@@ -51,14 +52,16 @@ export function EventSummary({
         </Flex>
         <IconButton
           aria-label="Развернуть список"
-          size="xs"
+          size="sm"
           variant="ghost"
-          color="fg.muted"
+          color="blue.500"
           onClick={onToggle}
         >
-          <Text fontSize="sm" lineHeight={1}>
-            {expanded ? "▾" : "⋯"}
-          </Text>
+          {expanded ? (
+            <ChevronUpIcon width="18" height="18" />
+          ) : (
+            <ChevronDownIcon width="18" height="18" />
+          )}
         </IconButton>
       </Flex>
 

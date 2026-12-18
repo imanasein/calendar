@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Box, Button, Flex } from "@chakra-ui/react";
+import { Text, Box, Button, Flex } from "@chakra-ui/react";
 import {
   startOfWeek,
   endOfWeek,
