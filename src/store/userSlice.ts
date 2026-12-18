@@ -88,7 +88,8 @@ const userSlice = createSlice({
     login(state, action: PayloadAction<LoginPayload>) {
       const email = action.payload.email.trim().toLowerCase();
       const user = state.users.find(
-        (item) => item.email === email && item.password === action.payload.password,
+        (item) =>
+          item.email === email && item.password === action.payload.password,
       );
       if (!user) {
         state.status = "error";

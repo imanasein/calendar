@@ -3,7 +3,9 @@ import { STORAGE_KEYS } from "./constants";
 
 /** Доступен ли localStorage (защита от SSR и приватного режима) */
 function isBrowser(): boolean {
-  return typeof window !== "undefined" && typeof window.localStorage !== "undefined";
+  return (
+    typeof window !== "undefined" && typeof window.localStorage !== "undefined"
+  );
 }
 
 function readJson<T>(key: string, fallback: T): T {

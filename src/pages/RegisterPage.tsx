@@ -51,8 +51,15 @@ export function RegisterPage() {
       subtitle="Создайте аккаунт для планирования событий"
       footer={
         <Flex direction="column" gap={1} align="center">
-          <Text color="fg.muted" fontSize="md" fontStyle="italic">Вернуться</Text>
-          <Button variant="outline" colorPalette="blue" width={"full"} onClick={() => navigate("/")}>
+          <Text color="fg.muted" fontSize="md" fontStyle="italic">
+            Вернуться
+          </Text>
+          <Button
+            variant="outline"
+            colorPalette="blue"
+            width={"full"}
+            onClick={() => navigate("/")}
+          >
             на главную
           </Button>
         </Flex>

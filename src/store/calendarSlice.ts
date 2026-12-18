@@ -9,8 +9,8 @@ export interface CalendarState {
 const now = new Date();
 
 const initialState: CalendarState = {
-  currentDate: now.toISOString(),           // Текущий отображаемый месяц (ISO-строка)
-  selectedDate: format(now, "yyyy-MM-dd"),  // Выбранный день (yyyy-MM-dd)
+  currentDate: now.toISOString(), // Текущий отображаемый месяц (ISO-строка)
+  selectedDate: format(now, "yyyy-MM-dd"), // Выбранный день (yyyy-MM-dd)
 };
 
 const calendarSlice = createSlice({

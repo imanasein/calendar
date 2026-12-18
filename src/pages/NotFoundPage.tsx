@@ -20,7 +20,7 @@ export function NotFoundPage() {
           Страница не найдена
         </Heading>
         <Text color="fg.muted" mb={6}>
-          Страница не найдена :(  \nДавайте вернемся на Главную :)
+          Страница не найдена :( \nДавайте вернемся на Главную :)
         </Text>
         <Button colorPalette="blue" onClick={() => navigate("/")}>
           На главную

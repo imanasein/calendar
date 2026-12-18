@@ -91,9 +91,7 @@ class MockEventsRepository implements IEventsRepository {
     return this.events.find((e) => e.id === eventId);
   }
 
-  async createEvent(
-    event: Omit<CalendarEvent, "id">,
-  ): Promise<CalendarEvent> {
+  async createEvent(event: Omit<CalendarEvent, "id">): Promise<CalendarEvent> {
     await this.delay();
     const newEvent: CalendarEvent = { ...event, id: nanoid() };
     this.events.push(newEvent);

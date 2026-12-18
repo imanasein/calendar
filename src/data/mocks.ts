@@ -24,7 +24,6 @@ function isoDate(todayOffset: number): string {
 /* ------------------------------------------------------------------ */
 
 export const MOCK_EVENTS: CalendarEvent[] = [
-
   {
     id: "mock-1",
     userId: "demo-user",

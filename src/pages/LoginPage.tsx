@@ -28,8 +28,16 @@ export function LoginPage() {
       subtitle="Войдите, чтобы видеть свои события"
       footer={
         <Flex direction="column" gap={1} align="center">
-          <Text color="fg.muted" fontSize="md" fontStyle="italic" > У Вас до сих пор нет аккаунта?</Text>
-          <Button variant="outline" colorPalette="blue" width={"full"} onClick={() => navigate("/register")}>
+          <Text color="fg.muted" fontSize="md" fontStyle="italic">
+            {" "}
+            У Вас до сих пор нет аккаунта?
+          </Text>
+          <Button
+            variant="outline"
+            colorPalette="blue"
+            width={"full"}
+            onClick={() => navigate("/register")}
+          >
             Зарегистрироваться
           </Button>
         </Flex>

@@ -17,7 +17,14 @@ export function AuthLayout({
   footer,
 }: AuthLayoutProps) {
   return (
-    <Flex minH="100vh" bg="bg.subtle" align="center" justify="center" px={4} py={8}>
+    <Flex
+      minH="100vh"
+      bg="bg.subtle"
+      align="center"
+      justify="center"
+      px={4}
+      py={8}
+    >
       <Box position="fixed" top={3} right={3}>
         <ThemeToggle />
       </Box>

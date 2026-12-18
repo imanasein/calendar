@@ -30,7 +30,9 @@ export function fromDateKey(key: string): Date {
 
 /** Возвращает все дни, покрывающие месяц (включая соседние недели) */
 export function getMonthDays(date: Date): Date[] {
-  const start = startOfWeek(startOfMonth(date), { weekStartsOn: WEEK_STARTS_ON });
+  const start = startOfWeek(startOfMonth(date), {
+    weekStartsOn: WEEK_STARTS_ON,
+  });
   const end = endOfWeek(endOfMonth(date), { weekStartsOn: WEEK_STARTS_ON });
   return eachDayOfInterval({ start, end });
 }

@@ -2,11 +2,7 @@ import { configureStore } from "@reduxjs/toolkit";
 import calendarReducer from "./calendarSlice";
 import eventsReducer from "./eventsSlice";
 import userReducer from "./userSlice";
-import {
-  saveCurrentUserId,
-  saveEvents,
-  saveUsers,
-} from "../utils/storage";
+import { saveCurrentUserId, saveEvents, saveUsers } from "../utils/storage";
 
 export const store = configureStore({
   reducer: {

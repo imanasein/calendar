@@ -80,7 +80,10 @@ export function EventDialog({
   };
 
   return (
-    <Dialog.Root open={open} onOpenChange={(details) => onOpenChange(details.open)}>
+    <Dialog.Root
+      open={open}
+      onOpenChange={(details) => onOpenChange(details.open)}
+    >
       <Portal>
         <Dialog.Backdrop />
         <Dialog.Positioner>

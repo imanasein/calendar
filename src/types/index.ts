@@ -31,14 +31,62 @@ export interface EventTypeConfig {
  * выводятся EventType, EVENT_TYPES, EVENT_TYPE_META, EVENT_COLOR_HEX.
  */
 export const EVENT_TYPE_CONFIGS = [
-  { key: "birthday", label: "День рождения", colorKey: "coral", colorHex: EVENT_COLOR_PALETTE.coral, iconKey: "CakeIcon" },
-  { key: "meeting", label: "Встреча", colorKey: "sky", colorHex: EVENT_COLOR_PALETTE.sky, iconKey: "UsersIcon" },
-  { key: "study", label: "Занятия", colorKey: "lavender", colorHex: EVENT_COLOR_PALETTE.lavender, iconKey: "BookOpenIcon" },
-  { key: "sport", label: "Спорт", colorKey: "leaf", colorHex: EVENT_COLOR_PALETTE.leaf, iconKey: "DumbbellIcon" },
-  { key: "work", label: "Работа", colorKey: "periwinkle", colorHex: EVENT_COLOR_PALETTE.periwinkle, iconKey: "BriefcaseIcon" },
-  { key: "medical", label: "Здоровье", colorKey: "mint", colorHex: EVENT_COLOR_PALETTE.mint, iconKey: "HeartPulseIcon" },
-  { key: "travel", label: "Поездка", colorKey: "peach", colorHex: EVENT_COLOR_PALETTE.peach, iconKey: "PlaneIcon" },
-  { key: "other", label: "Другое", colorKey: "sunny", colorHex: EVENT_COLOR_PALETTE.sunny, iconKey: "StarIcon" },
+  {
+    key: "birthday",
+    label: "День рождения",
+    colorKey: "coral",
+    colorHex: EVENT_COLOR_PALETTE.coral,
+    iconKey: "CakeIcon",
+  },
+  {
+    key: "meeting",
+    label: "Встреча",
+    colorKey: "sky",
+    colorHex: EVENT_COLOR_PALETTE.sky,
+    iconKey: "UsersIcon",
+  },
+  {
+    key: "study",
+    label: "Занятия",
+    colorKey: "lavender",
+    colorHex: EVENT_COLOR_PALETTE.lavender,
+    iconKey: "BookOpenIcon",
+  },
+  {
+    key: "sport",
+    label: "Спорт",
+    colorKey: "leaf",
+    colorHex: EVENT_COLOR_PALETTE.leaf,
+    iconKey: "DumbbellIcon",
+  },
+  {
+    key: "work",
+    label: "Работа",
+    colorKey: "periwinkle",
+    colorHex: EVENT_COLOR_PALETTE.periwinkle,
+    iconKey: "BriefcaseIcon",
+  },
+  {
+    key: "medical",
+    label: "Здоровье",
+    colorKey: "mint",
+    colorHex: EVENT_COLOR_PALETTE.mint,
+    iconKey: "HeartPulseIcon",
+  },
+  {
+    key: "travel",
+    label: "Поездка",
+    colorKey: "peach",
+    colorHex: EVENT_COLOR_PALETTE.peach,
+    iconKey: "PlaneIcon",
+  },
+  {
+    key: "other",
+    label: "Другое",
+    colorKey: "sunny",
+    colorHex: EVENT_COLOR_PALETTE.sunny,
+    iconKey: "StarIcon",
+  },
 ] as const;
 
 /* ------------------------------------------------------------------ */
@@ -57,9 +105,11 @@ export const EVENT_TYPES: EventType[] = EVENT_TYPE_CONFIGS.map(
  * Словарь «ключ типа → полная конфигурация».
  * Ключи — строковые, приводятся к EventType для удобства.
  */
-export const EVENT_TYPE_META: Record<string, EventTypeConfig> = Object.fromEntries(
-  EVENT_TYPE_CONFIGS.map((cfg) => [cfg.key, cfg]),
-) as Record<EventType, EventTypeConfig>;
+export const EVENT_TYPE_META: Record<string, EventTypeConfig> =
+  Object.fromEntries(EVENT_TYPE_CONFIGS.map((cfg) => [cfg.key, cfg])) as Record<
+    EventType,
+    EventTypeConfig
+  >;
 
 /**
  * Словарь «ключ цвета → HEX-значение».
@@ -109,11 +159,7 @@ export interface User {
   createdAt: string;
 }
 
-export type AuthStatus =
-  | "idle"
-  | "loading"
-  | "authenticated"
-  | "error";
+export type AuthStatus = "idle" | "loading" | "authenticated" | "error";
 
 /* ================================================================== */
 /*  Utility helpers                                                    */
