@@ -1,4 +1,4 @@
-import { Box, Button, Flex, Heading, Text } from "@chakra-ui/react";
+import { Button, Flex, Heading, Text } from "@chakra-ui/react";
 import { format } from "date-fns";
 import { ru } from "date-fns/locale";
 import type { CalendarEvent } from "../../types";

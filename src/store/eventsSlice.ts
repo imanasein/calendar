@@ -1,4 +1,8 @@
-import { createSlice, createAsyncThunk, type PayloadAction } from "@reduxjs/toolkit";
+import {
+  createSlice,
+  createAsyncThunk,
+  type PayloadAction,
+} from "@reduxjs/toolkit";
 import type { CalendarEvent } from "../types";
 import { supabaseEventsRepo } from "../api/supabaseEvents";
 
@@ -21,7 +25,8 @@ export const fetchEvents = createAsyncThunk(
     try {
       return await supabaseEventsRepo.getUserEvents(userId);
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Failed to fetch events";
+      const message =
+        err instanceof Error ? err.message : "Failed to fetch events";
       return rejectWithValue(message);
     }
   },
@@ -34,7 +39,8 @@ export const createEvent = createAsyncThunk(
     try {
       return await supabaseEventsRepo.createEvent(event);
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Failed to create event";
+      const message =
+        err instanceof Error ? err.message : "Failed to create event";
       return rejectWithValue(message);
     }
   },
@@ -47,7 +53,8 @@ export const updateEvent = createAsyncThunk(
     try {
       return await supabaseEventsRepo.updateEvent(event);
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Failed to update event";
+      const message =
+        err instanceof Error ? err.message : "Failed to update event";
       return rejectWithValue(message);
     }
   },
@@ -61,7 +68,8 @@ export const deleteEvent = createAsyncThunk(
       await supabaseEventsRepo.deleteEvent(eventId);
       return eventId;
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Failed to delete event";
+      const message =
+        err instanceof Error ? err.message : "Failed to delete event";
       return rejectWithValue(message);
     }
   },
@@ -78,29 +86,45 @@ const eventsSlice = createSlice({
         state.loading = true;
         state.error = null;
       })
-      .addCase(fetchEvents.fulfilled, (state, action: PayloadAction<CalendarEvent[]>) => {
-        state.loading = false;
-        state.items = action.payload;
-      })
+      .addCase(
+        fetchEvents.fulfilled,
+        (state, action: PayloadAction<CalendarEvent[]>) => {
+          state.loading = false;
+          state.items = action.payload;
+        },
+      )
       .addCase(fetchEvents.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload as string;
       })
       // Create
-      .addCase(createEvent.fulfilled, (state, action: PayloadAction<CalendarEvent>) => {
-        state.items.push(action.payload);
-      })
+      .addCase(
+        createEvent.fulfilled,
+        (state, action: PayloadAction<CalendarEvent>) => {
+          state.items.push(action.payload);
+        },
+      )
       // Update
-      .addCase(updateEvent.fulfilled, (state, action: PayloadAction<CalendarEvent>) => {
-        const index = state.items.findIndex((item) => item.id === action.payload.id);
-        if (index !== -1) {
-          state.items[index] = action.payload;
-        }
-      })
+      .addCase(
+        updateEvent.fulfilled,
+        (state, action: PayloadAction<CalendarEvent>) => {
+          const index = state.items.findIndex(
+            (item) => item.id === action.payload.id,
+          );
+          if (index !== -1) {
+            state.items[index] = action.payload;
+          }
+        },
+      )
       // Delete
-      .addCase(deleteEvent.fulfilled, (state, action: PayloadAction<string>) => {
-        state.items = state.items.filter((item) => item.id !== action.payload);
-      });
+      .addCase(
+        deleteEvent.fulfilled,
+        (state, action: PayloadAction<string>) => {
+          state.items = state.items.filter(
+            (item) => item.id !== action.payload,
+          );
+        },
+      );
   },
 });
 

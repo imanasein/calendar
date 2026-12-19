@@ -11,7 +11,6 @@ import {
 } from "@chakra-ui/react";
 import {
   EVENT_TYPE_CONFIGS,
-  EVENT_TYPE_META,
   type CalendarEvent,
   type EventType,
 } from "../../types";

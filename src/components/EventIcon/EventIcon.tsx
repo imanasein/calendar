@@ -1,5 +1,4 @@
 import { Box } from "@chakra-ui/react";
-import type { ReactElement } from "react";
 import { EVENT_TYPE_META, type EventType } from "../../types";
 import { EVENT_ICONS } from "../../utils/constants";
 

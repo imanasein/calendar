@@ -6,7 +6,7 @@
  * без сервера. При подключении Supabase этот файл заменится на вызовы API.
  */
 
-import { format, addDays } from "date-fns";
+import { format } from "date-fns";
 import type { CalendarEvent } from "../types";
 
 /**

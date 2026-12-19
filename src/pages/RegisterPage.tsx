@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Button, Flex, Input, Text } from "@chakra-ui/react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "../store/hooks";
-import { clearError, register, initializeAuth } from "../store/userSlice";
+import { clearError, register } from "../store/userSlice";
 import { selectAuthError, selectAuthStatus } from "../store/selectors";
 import { AuthLayout } from "../components/auth/AuthLayout";
 

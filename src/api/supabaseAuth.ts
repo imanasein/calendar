@@ -1,5 +1,11 @@
-import type { User } from "@supabase/auth-ui-shared";
+import type { AuthChangeEvent, Session, User } from "@supabase/supabase-js";
 import { supabase } from "./supabaseClient";
+
+export interface Profile {
+  name: string;
+  email: string;
+  avatar: string | null;
+}
 
 export interface RegisterResult {
   user: User | null;
@@ -20,13 +26,16 @@ export async function signUp(
   password: string,
   name: string,
 ): Promise<RegisterResult> {
+  const normalizedEmail = email.trim().toLowerCase();
+  const trimmedName = name.trim();
+
   try {
     const { data: authData, error: authError } = await supabase.auth.signUp({
-      email: email.trim().toLowerCase(),
+      email: normalizedEmail,
       password,
       options: {
         data: {
-          name: name.trim(),
+          name: trimmedName,
         },
       },
     });
@@ -35,15 +44,13 @@ export async function signUp(
       return { user: null, error: authError.message };
     }
 
-    // Создаём запись в profiles
-    if (authData.user) {
-      const { error: profileError } = await supabase
-        .from("profiles")
-        .insert({
-          id: authData.user.id,
-          name: name.trim(),
-          email: email.trim().toLowerCase(),
-        });
+    // Создаём запись в profiles (если сессия уже активна; иначе лучше делать триггером в БД)
+    if (authData.user && authData.session) {
+      const { error: profileError } = await supabase.from("profiles").insert({
+        id: authData.user.id,
+        name: trimmedName,
+        email: normalizedEmail,
+      } as never);
 
       if (profileError) {
         console.error("Failed to create profile:", profileError);
@@ -97,7 +104,7 @@ export async function signOut(): Promise<void> {
  */
 export async function getCurrentUser(): Promise<{
   user: User | null;
-  profile: { name: string; email: string; avatar: string | null } | null;
+  profile: Profile | null;
   error: string | null;
 }> {
   try {
@@ -110,12 +117,11 @@ export async function getCurrentUser(): Promise<{
       return { user: null, profile: null, error: authError?.message ?? null };
     }
 
-    // Загружаем профиль из profiles
     const { data: profile, error: profileError } = await supabase
       .from("profiles")
       .select("name, email, avatar")
       .eq("id", user.id)
-      .maybeSingle();
+      .maybeSingle<Profile>();
 
     if (profileError) {
       console.error("Failed to load profile:", profileError);
@@ -136,18 +142,20 @@ export async function getCurrentUser(): Promise<{
  */
 export async function updateProfile(
   userId: string,
-  updates: { name?: string; email?: string; avatar?: string },
+  updates: { name?: string; email?: string; avatar?: string | null },
 ): Promise<{ error: string | null }> {
   try {
+    const payload: Partial<Profile> = {
+      ...(updates.name !== undefined && { name: updates.name.trim() }),
+      ...(updates.avatar !== undefined && { avatar: updates.avatar }),
+      ...(updates.email !== undefined && {
+        email: updates.email.trim().toLowerCase(),
+      }),
+    };
+
     const { error } = await supabase
       .from("profiles")
-      .update({
-        ...(updates.name !== undefined && { name: updates.name.trim() }),
-        ...(updates.avatar !== undefined && { avatar: updates.avatar }),
-        ...(updates.email !== undefined && {
-          email: updates.email.trim().toLowerCase(),
-        }),
-      })
+      .update(payload as never)
       .eq("id", userId);
 
     // Также обновляем email в auth.users если нужно
@@ -173,14 +181,14 @@ export async function updateProfile(
  * Возвращает функцию для отписки.
  */
 export function onAuthStateChange(
-  callback: (
-    event: "INIT_SESSION" | "SIGNED_IN" | "SIGNED_OUT" | "USER_UPDATED" | "PASSWORD_RECOVERY" | "TOKEN_REFRESHED" | "USER_DELETED",
-    session: { user: { id: string } } | null,
-  ) => void,
+  callback: (event: AuthChangeEvent, session: Session | null) => void,
 ): { unsubscribe: () => void } {
-  const { data: subscription } = supabase.auth.onAuthStateChange(callback);
+  const {
+    data: { subscription },
+  } = supabase.auth.onAuthStateChange(callback);
+
   return {
-    unsubscribe: () => subscription.subscription.unsubscribe(),
+    unsubscribe: () => subscription.unsubscribe(),
   };
 }
 

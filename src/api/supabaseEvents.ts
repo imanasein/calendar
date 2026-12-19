@@ -3,10 +3,12 @@ import type { IEventsRepository } from "./eventsApi";
 import type { CalendarEvent } from "../types";
 import { supabase } from "./supabaseClient";
 
-/** Маппинг между Supabase-формой и CalendarEvent */
-type SupabaseEvent = Database["public"]["Tables"]["events"]["Row"];
+type EventsTable = Database["public"]["Tables"]["events"];
+type EventRow = EventsTable["Row"];
+type EventInsert = EventsTable["Insert"];
+type EventUpdate = EventsTable["Update"];
 
-function toCalendarEvent(row: SupabaseEvent): CalendarEvent {
+function toCalendarEvent(row: EventRow): CalendarEvent {
   return {
     id: row.id,
     userId: row.user_id,
@@ -35,7 +37,7 @@ export class SupabaseEventsRepository implements IEventsRepository {
       .order("start_time", { ascending: true, nullsFirst: false });
 
     if (error) throw error;
-    return (data ?? []).map(toCalendarEvent);
+    return ((data ?? []) as EventRow[]).map(toCalendarEvent);
   }
 
   async getEventById(eventId: string): Promise<CalendarEvent | undefined> {
@@ -49,52 +51,53 @@ export class SupabaseEventsRepository implements IEventsRepository {
       if (error.code === "PGRST116") return undefined;
       throw error;
     }
-    return toCalendarEvent(data);
+    return toCalendarEvent(data as EventRow);
   }
 
   async createEvent(event: Omit<CalendarEvent, "id">): Promise<CalendarEvent> {
+    const payload: EventInsert = {
+      user_id: event.userId,
+      title: event.title,
+      description: event.description ?? null,
+      date: event.date,
+      start_time: event.startTime ?? null,
+      end_time: event.endTime ?? null,
+      type: event.type,
+    };
+
     const { data, error } = await supabase
       .from("events")
-      .insert({
-        user_id: event.userId,
-        title: event.title,
-        description: event.description ?? null,
-        date: event.date,
-        start_time: event.startTime ?? null,
-        end_time: event.endTime ?? null,
-        type: event.type,
-      })
+      .insert(payload as never)
       .select()
       .single();
 
     if (error) throw error;
-    return toCalendarEvent(data);
+    return toCalendarEvent(data as EventRow);
   }
 
   async updateEvent(event: CalendarEvent): Promise<CalendarEvent> {
+    const payload: EventUpdate = {
+      title: event.title,
+      description: event.description ?? null,
+      date: event.date,
+      start_time: event.startTime ?? null,
+      end_time: event.endTime ?? null,
+      type: event.type,
+    };
+
     const { data, error } = await supabase
       .from("events")
-      .update({
-        title: event.title,
-        description: event.description ?? null,
-        date: event.date,
-        start_time: event.startTime ?? null,
-        end_time: event.endTime ?? null,
-        type: event.type,
-      })
+      .update(payload as never)
       .eq("id", event.id)
       .select()
       .single();
 
     if (error) throw error;
-    return toCalendarEvent(data);
+    return toCalendarEvent(data as EventRow);
   }
 
   async deleteEvent(eventId: string): Promise<void> {
-    const { error } = await supabase
-      .from("events")
-      .delete()
-      .eq("id", eventId);
+    const { error } = await supabase.from("events").delete().eq("id", eventId);
 
     if (error) throw error;
   }

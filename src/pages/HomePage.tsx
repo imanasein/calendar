@@ -10,12 +10,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "../store/hooks";
 import { setCurrentDate, setSelectedDate } from "../store/calendarSlice";
-import {
-  fetchEvents,
-  createEvent,
-  deleteEvent,
-  type EventsState,
-} from "../store/eventsSlice";
+import { fetchEvents, createEvent, deleteEvent } from "../store/eventsSlice";
 import {
   selectCurrentUser,
   selectCurrentUserId,
@@ -48,9 +43,6 @@ export function HomePage() {
   const currentUser = useSelector(selectCurrentUser);
   const currentUserId = useSelector(selectCurrentUserId);
   const isAuthenticated = useSelector(selectIsAuthenticated);
-  const eventsLoading = useSelector(
-    (state: { events: EventsState }) => state.events.loading,
-  );
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [formKey, setFormKey] = useState(0);

@@ -1,4 +1,4 @@
-import { Navigate, Outlet, useLocation } from "react-router-dom";
+import { Navigate, Outlet } from "react-router-dom";
 import { useSelector } from "../store/hooks";
 import { selectIsAuthenticated } from "../store/selectors";
 
@@ -8,7 +8,6 @@ interface RouteProps {
 
 export function ProtectedRoute({ onlyUnAuth = false }: RouteProps) {
   const isAuthenticated = useSelector(selectIsAuthenticated);
-  const location = useLocation();
 
   if (onlyUnAuth && isAuthenticated) {
     // Авторизованный пользователь на странице входа/регистрации → редирект на главную

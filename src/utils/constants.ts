@@ -14,6 +14,7 @@ import {
   UsersIcon,
 } from "../components/icons/Icons";
 import type { EventType } from "../types";
+import type { ComponentType } from "react";
 
 /* ================================================================== */
 /*  Цвета событий                                                       */
@@ -73,14 +74,13 @@ export const DEFAULT_DURATION_HOURS = 1;
 /* ================================================================== */
 
 /** Карта иконок по типу события. Используется в EventDialog и EventIcon. */
-export const EVENT_ICONS: Record<EventType, (props: IconProps) => JSX.Element> =
-  {
-    birthday: CakeIcon,
-    meeting: UsersIcon,
-    study: BookOpenIcon,
-    sport: DumbbellIcon,
-    work: BriefcaseIcon,
-    medical: HeartPulseIcon,
-    travel: PlaneIcon,
-    other: StarIcon,
-  };
+export const EVENT_ICONS: Record<EventType, ComponentType<IconProps>> = {
+  birthday: CakeIcon,
+  meeting: UsersIcon,
+  study: BookOpenIcon,
+  sport: DumbbellIcon,
+  work: BriefcaseIcon,
+  medical: HeartPulseIcon,
+  travel: PlaneIcon,
+  other: StarIcon,
+};

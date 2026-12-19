@@ -1,5 +1,9 @@
-import { createSlice, createAsyncThunk, type PayloadAction } from "@reduxjs/toolkit";
-import type { User as SupabaseUser } from "@supabase/auth-ui-shared";
+import {
+  createSlice,
+  createAsyncThunk,
+  type PayloadAction,
+} from "@reduxjs/toolkit";
+import type { User as SupabaseUser } from "@supabase/supabase-js";
 import type { AuthStatus } from "../types";
 import {
   signUp as supabaseSignUp,
@@ -7,7 +11,6 @@ import {
   signOut as supabaseSignOut,
   getCurrentUser,
   updateProfile as supabaseUpdateProfile,
-  onAuthStateChange,
   getSession,
 } from "../api/supabaseAuth";
 
@@ -23,31 +26,23 @@ export interface LoginPayload {
 }
 
 export interface UpdateProfilePayload {
-  /** Новое имя пользователя */
   name?: string;
-  /** Новый email (приводится к нижнему регистру) */
   email?: string;
-  /** Аватар: data URL изображения или эмодзи */
   avatar?: string;
 }
 
 /** Профиль из таблицы profiles */
-interface Profile {
+export interface Profile {
   name: string;
   email: string;
   avatar: string | null;
 }
 
 export interface UserState {
-  /** Текущий Supabase-пользователь */
   supabaseUser: SupabaseUser | null;
-  /** Данные профиля */
   profile: Profile | null;
-  /** id текущего авторизованного пользователя */
   currentUserId: string | null;
-  /** Статус авторизации */
   status: AuthStatus;
-  /** Текст последней ошибки авторизации */
   error: string | null;
 }
 
@@ -60,106 +55,109 @@ const initialState: UserState = {
 };
 
 /** Восстановление сессии при загрузке приложения */
-export const initializeAuth = createAsyncThunk(
-  "user/initializeAuth",
-  async () => {
-    const session = await getSession();
-    if (!session?.user) {
-      return { user: null, profile: null };
-    }
+export const initializeAuth = createAsyncThunk<
+  { user: SupabaseUser | null; profile: Profile | null },
+  void,
+  { rejectValue: string }
+>("user/initializeAuth", async (_, { rejectWithValue }) => {
+  const session = await getSession();
+  if (!session?.user) {
+    return { user: null, profile: null };
+  }
 
-    const { user, profile, error } = await getCurrentUser();
-    if (error) {
-      throw new Error(error);
-    }
+  const { user, profile, error } = await getCurrentUser();
+  if (error) {
+    return rejectWithValue(error);
+  }
 
-    return { user, profile };
-  },
-);
+  return { user, profile };
+});
 
 /** Регистрация нового пользователя */
-export const register = createAsyncThunk(
-  "user/register",
-  async (
-    payload: RegisterPayload,
-    { rejectWithValue },
-  ): Promise<{ user: SupabaseUser; profile: Profile }> => {
-    const { user, error } = await supabaseSignUp(
-      payload.email,
-      payload.password,
-      payload.name,
-    );
-    if (error) {
-      return rejectWithValue(error);
-    }
-    if (!user) {
-      return rejectWithValue("Не удалось создать пользователя");
-    }
+export const register = createAsyncThunk<
+  { user: SupabaseUser; profile: Profile },
+  RegisterPayload,
+  { rejectValue: string }
+>("user/register", async (payload, { rejectWithValue }) => {
+  const { user, error } = await supabaseSignUp(
+    payload.email,
+    payload.password,
+    payload.name,
+  );
+  if (error) {
+    return rejectWithValue(error);
+  }
+  if (!user) {
+    return rejectWithValue("Не удалось создать пользователя");
+  }
 
-    // Загружаем созданный профиль
-    const { profile: loadedProfile, error: profileError } = await getCurrentUser();
-    if (profileError || !loadedProfile) {
-      return rejectWithValue("Не удалось загрузить профиль");
-    }
+  const { profile: loadedProfile, error: profileError } =
+    await getCurrentUser();
+  if (profileError || !loadedProfile) {
+    return rejectWithValue("Не удалось загрузить профиль");
+  }
 
-    return { user, profile: loadedProfile };
-  },
-);
+  return { user, profile: loadedProfile };
+});
 
 /** Вход в систему */
-export const login = createAsyncThunk(
-  "user/login",
-  async (payload: LoginPayload, { rejectWithValue }) => {
-    const { user, error } = await supabaseSignIn(payload.email, payload.password);
-    if (error) {
-      return rejectWithValue(error);
-    }
-    if (!user) {
-      return rejectWithValue("Не удалось войти");
-    }
+export const login = createAsyncThunk<
+  { user: SupabaseUser; profile: Profile },
+  LoginPayload,
+  { rejectValue: string }
+>("user/login", async (payload, { rejectWithValue }) => {
+  const { user, error } = await supabaseSignIn(payload.email, payload.password);
+  if (error) {
+    return rejectWithValue(error);
+  }
+  if (!user) {
+    return rejectWithValue("Не удалось войти");
+  }
 
-    const { profile, error: profileError } = await getCurrentUser();
-    if (profileError || !profile) {
-      return rejectWithValue("Не удалось загрузить профиль");
-    }
+  const { profile, error: profileError } = await getCurrentUser();
+  if (profileError || !profile) {
+    return rejectWithValue("Не удалось загрузить профиль");
+  }
 
-    return { user, profile };
-  },
-);
+  return { user, profile };
+});
 
 /** Выход из системы */
-export const logout = createAsyncThunk(
+export const logout = createAsyncThunk<void, void, { rejectValue: string }>(
   "user/logout",
-  async () => {
-    await supabaseSignOut();
+  async (_, { rejectWithValue }) => {
+    try {
+      await supabaseSignOut();
+    } catch (err) {
+      return rejectWithValue(
+        err instanceof Error ? err.message : "Не удалось выйти из системы",
+      );
+    }
   },
 );
 
 /** Обновление профиля */
-export const updateProfile = createAsyncThunk(
-  "user/updateProfile",
-  async (
-    payload: UpdateProfilePayload & { userId: string },
-    { rejectWithValue },
-  ) => {
-    const { error } = await supabaseUpdateProfile(payload.userId, {
-      name: payload.name,
-      email: payload.email,
-      avatar: payload.avatar,
-    });
-    if (error) {
-      return rejectWithValue(error);
-    }
+export const updateProfile = createAsyncThunk<
+  Profile,
+  UpdateProfilePayload & { userId: string },
+  { rejectValue: string }
+>("user/updateProfile", async (payload, { rejectWithValue }) => {
+  const { error } = await supabaseUpdateProfile(payload.userId, {
+    name: payload.name,
+    email: payload.email,
+    avatar: payload.avatar,
+  });
+  if (error) {
+    return rejectWithValue(error);
+  }
 
-    // Загружаем обновлённый профиль
-    const { profile, error: profileError } = await getCurrentUser();
-    if (profileError || !profile) {
-      return rejectWithValue("Не удалось загрузить профиль");
-    }
+  const { profile, error: profileError } = await getCurrentUser();
+  if (profileError || !profile) {
+    return rejectWithValue("Не удалось загрузить профиль");
+  }
 
-    return profile;
-  },
-);
+  return profile;
+});
 
 const userSlice = createSlice({
   name: "user",
@@ -174,7 +172,6 @@ const userSlice = createSlice({
     /** Обновить профиль локально (при onAuthStateChange) */
     setProfile(state, action: PayloadAction<Profile | null>) {
       state.profile = action.payload;
-      state.currentUserId = action.payload?.name ? state.currentUserId : state.currentUserId;
     },
   },
   extraReducers: (builder) => {
@@ -210,7 +207,7 @@ const userSlice = createSlice({
       })
       .addCase(register.rejected, (state, action) => {
         state.status = "error";
-        state.error = action.payload as string;
+        state.error = action.payload ?? "Ошибка регистрации";
       })
       // Login
       .addCase(login.pending, (state) => {
@@ -225,13 +222,14 @@ const userSlice = createSlice({
       })
       .addCase(login.rejected, (state, action) => {
         state.status = "error";
-        state.error = action.payload as string;
+        state.error = action.payload ?? "Ошибка входа";
       })
       // Logout
       .addCase(logout.fulfilled, (state) => {
         state.supabaseUser = null;
         state.profile = null;
         state.currentUserId = null;
+        state.error = null;
         state.status = "idle";
       })
       // Update Profile
@@ -239,7 +237,7 @@ const userSlice = createSlice({
         state.profile = action.payload;
       })
       .addCase(updateProfile.rejected, (state, action) => {
-        state.error = action.payload as string;
+        state.error = action.payload ?? "Не удалось обновить профиль";
       });
   },
 });

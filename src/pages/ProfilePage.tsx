@@ -80,9 +80,7 @@ export function ProfilePage() {
     setError(null);
     try {
       const dataUrl = await fileToAvatarDataUrl(file);
-      await dispatch(
-        updateProfile({ userId: userId!, avatar: dataUrl }),
-      );
+      await dispatch(updateProfile({ userId: userId!, avatar: dataUrl }));
     } catch {
       setError("Не удалось загрузить изображение");
     }
@@ -90,16 +88,12 @@ export function ProfilePage() {
 
   const handlePreset = async (emoji: string) => {
     setError(null);
-    await dispatch(
-      updateProfile({ userId: userId!, avatar: emoji }),
-    );
+    await dispatch(updateProfile({ userId: userId!, avatar: emoji }));
   };
 
   const handleRemoveAvatar = async () => {
     setError(null);
-    await dispatch(
-      updateProfile({ userId: userId!, avatar: "" }),
-    );
+    await dispatch(updateProfile({ userId: userId!, avatar: "" }));
   };
 
   const avatar = user?.avatar ?? "";
